@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SneakerRadar — Trouve la meilleure basket au meilleur prix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pearl:   #faf9f7;
+    --pearl2:  #f3f1ee;
+    --pearl3:  #e8e4df;
+    --dark:    #1c1c1c;
+    --dark2:   #2e2e2e;
+    --cyan:    #00a8cc;
+    --cyan2:   #007fa0;
+    --orange:  #ff6b2b;
+    --orange2: #e55a1f;
+    --white:   #ffffff;
+    --gray:    #7a7870;
+    --gray2:   #c8c4bc;
+    --text:    #1c1c1c;
+    --text2:   #5a5850;
+    --font-head: 'Barlow Condensed', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --radius: 14px;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--pearl);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── NAVBAR ── */
+  nav {
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 40px; height:64px;
+    background:rgba(255,255,255,0.97);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--pearl3);
+    box-shadow: 0 1px 12px rgba(0,0,0,0.06);
+  }
+
+  .logo { display:flex; align-items:center; gap:10px; text-decoration:none; }
+
+  .logo-icon {
+    width:36px; height:36px; border-radius:8px;
+    background:var(--dark);
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  .logo-text {
+    font-family:var(--font-head);
+    font-size:22px; font-weight:800; letter-spacing:1px; color:var(--dark);
+  }
+  .logo-text span { color:var(--orange); }
+
+  .nav-links { display:flex; align-items:center; gap:32px; list-style:none; }
+  .nav-links a { font-size:13px; font-weight:500; color:var(--text2); text-decoration:none; transition:color .2s; }
+  .nav-links a:hover { color:var(--dark); }
+
+  .nav-right { display:flex; align-items:center; gap:10px; }
+
+  .btn-login {
+    font-family:var(--font-body); font-size:13px; font-weight:500;
+    color:var(--text2); background:transparent; border:1px solid var(--gray2);
+    padding:8px 16px; border-radius:8px; cursor:pointer; transition:all .2s;
+  }
+  .btn-login:hover { border-color:var(--dark); color:var(--dark); }
+
+  .btn-signup {
+    font-family:var(--font-body); font-size:13px; font-weight:600;
+    color:var(--white); background:var(--orange);
+    border:none; padding:9px 20px; border-radius:8px; cursor:pointer; transition:all .2s;
+  }
+  .btn-signup:hover { background:var(--orange2); transform:translateY(-1px); }
+
+  /* ── MODAL AUTH ── */
+  .modal-overlay {
+    display:none; position:fixed; inset:0; z-index:999;
+    background:rgba(28,28,28,0.5); backdrop-filter:blur(4px);
+    align-items:center; justify-content:center;
+  }
+  .modal-overlay.active { display:flex; }
+
+  .modal {
+    background:var(--white); border-radius:20px;
+    padding:40px; width:100%; max-width:420px;
+    position:relative; box-shadow:0 24px 60px rgba(0,0,0,0.2);
+    animation:modalIn .25s ease;
+  }
+  @keyframes modalIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+  .modal-close {
+    position:absolute; top:16px; right:16px;
+    background:none; border:none; color:var(--gray); font-size:18px; cursor:pointer;
+  }
+  .modal-close:hover { color:var(--dark); }
+
+  .modal h2 { font-family:var(--font-head); font-size:28px; font-weight:800; margin-bottom:4px; color:var(--dark); }
+  .modal h2 span { color:var(--orange); }
+  .modal p { font-size:13px; color:var(--text2); margin-bottom:24px; }
+
+  .modal-tabs {
+    display:flex; background:var(--pearl); border-radius:8px;
+    padding:3px; margin-bottom:22px;
+  }
+  .modal-tab {
+    flex:1; padding:8px; font-family:var(--font-body); font-size:13px; font-weight:500;
+    background:none; border:none; color:var(--text2); cursor:pointer; border-radius:6px; transition:all .2s;
+  }
+  .modal-tab.active { background:var(--white); color:var(--dark); box-shadow:0 1px 4px rgba(0,0,0,0.1); }
+
+  .form-group { margin-bottom:14px; }
+  .form-group label { display:block; font-size:12px; color:var(--text2); margin-bottom:5px; }
+  .form-group input {
+    width:100%; background:var(--pearl); border:1px solid var(--gray2);
+    border-radius:8px; padding:11px 14px; font-family:var(--font-body);
+    font-size:14px; color:var(--dark); outline:none; transition:all .2s;
+  }
+  .form-group input:focus { border-color:var(--orange); background:var(--white); }
+
+  .btn-submit {
+    width:100%; background:var(--orange); color:var(--white);
+    font-family:var(--font-head); font-size:16px; font-weight:700; letter-spacing:.5px;
+    border:none; padding:13px; border-radius:8px; cursor:pointer; margin-top:8px; transition:background .2s;
+  }
+  .btn-submit:hover { background:var(--orange2); }
+
+  .modal-divider { display:flex; align-items:center; gap:12px; margin:16px 0; }
+  .modal-divider span { font-size:12px; color:var(--gray); white-space:nowrap; }
+  .modal-divider::before,.modal-divider::after { content:''; flex:1; height:1px; background:var(--gray2); }
+
+  .btn-google {
+    width:100%; background:var(--white); border:1px solid var(--gray2);
+    color:var(--dark); font-family:var(--font-body); font-size:13px; font-weight:500;
+    padding:11px; border-radius:8px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:8px; transition:border-color .2s;
+  }
+  .btn-google:hover { border-color:var(--dark); }
+
+  /* ── HERO (fond sombre) ── */
+  .hero {
+    padding:110px 40px 64px;
+    background:var(--dark);
+    position:relative; overflow:hidden;
+  }
+
+  .hero::before {
+    content:'';
+    position:absolute; top:-120px; left:-80px;
+    width:480px; height:480px; border-radius:50%;
+    background:radial-gradient(circle, rgba(0,168,204,0.18) 0%, transparent 70%);
+    pointer-events:none;
+  }
+  .hero::after {
+    content:'';
+    position:absolute; top:-80px; right:-80px;
+    width:420px; height:420px; border-radius:50%;
+    background:radial-gradient(circle, rgba(255,107,43,0.22) 0%, transparent 70%);
+    pointer-events:none;
+  }
+
+  .hero-content { position:relative; max-width:800px; margin:0 auto; text-align:center; z-index:1; }
+
+  .hero-badge {
+    display:inline-flex; align-items:center; gap:7px;
+    background:rgba(255,107,43,0.12); border:1px solid rgba(255,107,43,0.3);
+    color:var(--orange); font-size:12px; font-weight:500;
+    padding:6px 16px; border-radius:20px; margin-bottom:28px;
+  }
+  .hero-badge-dot { width:6px; height:6px; border-radius:50%; background:var(--orange); animation:pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  .hero h1 {
+    font-family:var(--font-head);
+    font-size:clamp(56px,9vw,100px);
+    font-weight:800; line-height:.92; letter-spacing:-1px;
+    margin-bottom:22px; color:var(--white);
+  }
+  .hero h1 .c-orange { color:var(--orange); }
+  .hero h1 .c-outline {
+    -webkit-text-stroke:2px rgba(255,255,255,0.35);
+    color:transparent;
+  }
+
+  .hero-sub {
+    font-size:16px; color:rgba(255,255,255,0.5);
+    line-height:1.65; max-width:520px; margin:0 auto 36px;
+  }
+
+  .search-bar {
+    display:flex; background:var(--white);
+    border-radius:14px; padding:6px 6px 6px 20px;
+    max-width:620px; margin:0 auto 18px; gap:8px;
+    box-shadow:0 4px 24px rgba(0,0,0,0.25);
+  }
+  .search-bar input {
+    flex:1; background:none; border:none; outline:none;
+    font-family:var(--font-body); font-size:15px; color:var(--dark);
+  }
+  .search-bar input::placeholder { color:var(--gray); }
+
+  .btn-search {
+    background:var(--orange); color:var(--white);
+    font-family:var(--font-head); font-size:15px; font-weight:700; letter-spacing:.5px;
+    border:none; padding:12px 28px; border-radius:10px; cursor:pointer; white-space:nowrap; transition:background .2s;
+  }
+  .btn-search:hover { background:var(--orange2); }
+
+  .hero-tags { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+  .hero-tag {
+    font-size:12px; color:rgba(255,255,255,0.5);
+    background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1);
+    padding:5px 14px; border-radius:20px; cursor:pointer; transition:all .2s;
+  }
+  .hero-tag:hover { border-color:var(--orange); color:var(--orange); }
+
+  /* ── STATS (bande orange vif) ── */
+  .stats-wrap { background:var(--orange); }
+  .stats { display:flex; justify-content:center; max-width:900px; margin:0 auto; }
+  .stat {
+    flex:1; padding:24px 20px; text-align:center;
+    border-right:1px solid rgba(255,255,255,0.2);
+  }
+  .stat:last-child { border-right:none; }
+  .stat-num {
+    font-family:var(--font-head); font-size:38px; font-weight:800;
+    color:var(--white); line-height:1; margin-bottom:3px;
+  }
+  .stat-label { font-size:12px; color:rgba(255,255,255,0.78); font-weight:500; }
+
+  /* ── MARQUES (fond blanc) ── */
+  .brands-section { background:var(--white); }
+  .section { padding:60px 40px; max-width:1200px; margin:0 auto; }
+
+  .section-header {
+    display:flex; align-items:baseline; justify-content:space-between; margin-bottom:28px;
+  }
+  .section-title { font-family:var(--font-head); font-size:34px; font-weight:800; color:var(--dark); }
+  .section-title .c-orange { color:var(--orange); }
+  .section-title .c-cyan { color:var(--cyan); }
+  .section-link { font-size:13px; color:var(--cyan); text-decoration:none; font-weight:500; transition:opacity .2s; }
+  .section-link:hover { opacity:.7; }
+
+  .brands-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(150px,1fr));
+    gap:12px;
+  }
+
+  .brand-card {
+    background:var(--pearl);
+    border:1px solid var(--pearl3);
+    border-radius:var(--radius);
+    padding:24px 16px;
+    display:flex; flex-direction:column; align-items:center; gap:10px;
+    cursor:pointer; transition:all .25s; position:relative; overflow:hidden;
+  }
+  .brand-card:hover {
+    border-color:var(--orange); transform:translateY(-3px);
+    box-shadow:0 8px 24px rgba(255,107,43,0.12);
+  }
+
+  .brand-logo {
+    width:60px; height:60px; border-radius:12px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .brand-name { font-size:13px; font-weight:600; color:var(--dark); }
+  .brand-count { font-size:11px; color:var(--gray); }
+  .brand-trend {
+    position:absolute; top:10px; right:10px;
+    font-size:10px; font-weight:700; color:var(--white);
+    background:var(--orange); padding:2px 7px; border-radius:20px;
+  }
+
+  /* ── DEALS (fond perle) ── */
+  .deals-section { background:var(--pearl2); }
+
+  .deals-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(220px,1fr));
+    gap:16px;
+  }
+
+  .deal-card {
+    background:var(--white); border:1px solid var(--pearl3);
+    border-radius:var(--radius); overflow:hidden; cursor:pointer; transition:all .25s;
+  }
+  .deal-card:hover {
+    border-color:var(--orange); transform:translateY(-3px);
+    box-shadow:0 8px 24px rgba(255,107,43,0.1);
+  }
+
+  .deal-img {
+    height:140px; background:var(--pearl);
+    display:flex; align-items:center; justify-content:center; position:relative;
+  }
+  .deal-badge {
+    position:absolute; top:10px; left:10px;
+    background:var(--orange); color:var(--white);
+    font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px;
+  }
+  .deal-fav {
+    position:absolute; top:10px; right:10px;
+    background:var(--white); border:1px solid var(--gray2);
+    color:var(--gray); width:30px; height:30px; border-radius:50%;
+    cursor:pointer; font-size:14px;
+    display:flex; align-items:center; justify-content:center; transition:all .2s;
+  }
+  .deal-fav:hover { color:#ff4d6d; border-color:#ff4d6d; }
+
+  .deal-info { padding:14px; }
+  .deal-brand { font-size:11px; color:var(--cyan); font-weight:600; letter-spacing:.5px; margin-bottom:3px; }
+  .deal-name { font-size:14px; font-weight:500; color:var(--dark); margin-bottom:10px; }
+  .deal-prices { display:flex; align-items:baseline; gap:8px; }
+  .deal-price { font-family:var(--font-head); font-size:24px; font-weight:800; color:var(--orange); }
+  .deal-old { font-size:13px; color:var(--gray); text-decoration:line-through; }
+  .deal-stores { font-size:11px; color:var(--gray); margin-top:6px; }
+
+  /* ── ALERTE (fond sombre + effets orange) ── */
+  .alert-wrap { padding:0 40px 64px; }
+  .alert-section {
+    background:var(--dark); border-radius:20px; padding:48px;
+    display:flex; align-items:center; justify-content:space-between; gap:40px;
+    position:relative; overflow:hidden;
+    max-width:1120px; margin:0 auto;
+  }
+  .alert-section::before {
+    content:''; position:absolute; top:-80px; right:-60px;
+    width:320px; height:320px; border-radius:50%;
+    background:radial-gradient(circle, rgba(255,107,43,0.28) 0%, transparent 70%);
+  }
+  .alert-section::after {
+    content:''; position:absolute; bottom:-60px; left:30%;
+    width:200px; height:200px; border-radius:50%;
+    background:radial-gradient(circle, rgba(0,168,204,0.15) 0%, transparent 70%);
+  }
+
+  .alert-left { position:relative; z-index:1; }
+  .alert-left h2 {
+    font-family:var(--font-head); font-size:38px; font-weight:800;
+    color:var(--white); margin-bottom:10px; line-height:1.1;
+  }
+  .alert-left h2 .c-orange { color:var(--orange); }
+  .alert-left p { font-size:14px; color:rgba(255,255,255,0.5); max-width:380px; line-height:1.65; }
+
+  .alert-right { display:flex; gap:10px; flex-shrink:0; position:relative; z-index:1; }
+  .alert-input {
+    background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15);
+    border-radius:10px; padding:12px 16px;
+    font-family:var(--font-body); font-size:14px; color:var(--white);
+    outline:none; width:240px; transition:border-color .2s;
+  }
+  .alert-input::placeholder { color:rgba(255,255,255,0.3); }
+  .alert-input:focus { border-color:var(--orange); }
+
+  .btn-alert {
+    background:var(--orange); color:var(--white);
+    font-family:var(--font-head); font-size:16px; font-weight:700; letter-spacing:.5px;
+    border:none; padding:12px 24px; border-radius:10px; cursor:pointer; white-space:nowrap; transition:background .2s;
+  }
+  .btn-alert:hover { background:var(--orange2); }
+
+  /* ── FOOTER ── */
+  footer {
+    background:var(--dark2);
+    border-top:1px solid rgba(255,255,255,0.06);
+    padding:36px 40px;
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:20px;
+  }
+  .footer-logo {
+    display:flex; align-items:center; gap:8px;
+    font-family:var(--font-head); font-size:18px; font-weight:800; color:var(--white);
+  }
+  .footer-logo span { color:var(--orange); }
+  .footer-links { display:flex; gap:24px; flex-wrap:wrap; }
+  .footer-links a { font-size:13px; color:rgba(255,255,255,0.4); text-decoration:none; transition:color .2s; }
+  .footer-links a:hover { color:var(--white); }
+  .footer-copy { font-size:12px; color:rgba(255,255,255,0.2); }
+
+  /* ── COOKIES ── */
+  .cookie-banner {
+    position:fixed; bottom:0; left:0; right:0; z-index:200;
+    background:var(--white); border-top:3px solid var(--orange);
+    padding:18px 40px;
+    display:flex; align-items:center; justify-content:space-between; gap:24px; flex-wrap:wrap;
+    box-shadow:0 -4px 24px rgba(0,0,0,0.1);
+    transform:translateY(0); transition:transform .4s ease;
+  }
+  .cookie-banner.hidden { transform:translateY(110%); }
+  .cookie-text { font-size:13px; color:var(--text2); max-width:600px; line-height:1.5; }
+  .cookie-text a { color:var(--cyan); text-decoration:none; }
+  .cookie-text a:hover { text-decoration:underline; }
+  .cookie-btns { display:flex; gap:10px; flex-shrink:0; }
+  .btn-cookie-refuse {
+    background:none; border:1px solid var(--gray2); color:var(--text2);
+    font-family:var(--font-body); font-size:13px; padding:9px 18px;
+    border-radius:8px; cursor:pointer; transition:all .2s;
+  }
+  .btn-cookie-refuse:hover { border-color:var(--dark); color:var(--dark); }
+  .btn-cookie-accept {
+    background:var(--orange); border:none; color:var(--white);
+    font-family:var(--font-body); font-size:13px; font-weight:500;
+    padding:9px 18px; border-radius:8px; cursor:pointer; transition:background .2s;
+  }
+  .btn-cookie-accept:hover { background:var(--orange2); }
+
+  /* ── LEGALES ── */
+  .legal-modal {
+    display:none; position:fixed; inset:0; z-index:998;
+    background:rgba(28,28,28,0.6); backdrop-filter:blur(4px);
+    align-items:center; justify-content:center; padding:20px;
+  }
+  .legal-modal.active { display:flex; }
+  .legal-box {
+    background:var(--white); border-radius:20px;
+    width:100%; max-width:640px; max-height:80vh;
+    display:flex; flex-direction:column;
+    box-shadow:0 24px 60px rgba(0,0,0,0.2); animation:modalIn .25s ease;
+  }
+  .legal-header {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:20px 28px; border-bottom:1px solid var(--pearl3);
+  }
+  .legal-header h3 { font-family:var(--font-head); font-size:22px; font-weight:700; color:var(--dark); }
+  .legal-header h3 span { color:var(--orange); }
+  .legal-body { padding:24px 28px; overflow-y:auto; flex:1; }
+  .legal-body h4 { font-family:var(--font-head); font-size:16px; font-weight:700; color:var(--cyan); margin:18px 0 6px; }
+  .legal-body h4:first-child { margin-top:0; }
+  .legal-body p { font-size:13px; color:var(--text2); line-height:1.7; }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <a href="#" class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+        <path d="M3 13C5 9,9 7,13 9L20 11C22 11.5,22 13,20 13.5L13 16C10 17,6 16,4 14Z" fill="#ff6b2b"/>
+        <circle cx="7.5" cy="17.5" r="2" fill="#ff6b2b"/>
+        <circle cx="15.5" cy="17.5" r="2" fill="#ff6b2b"/>
+        <path d="M13 9L15.5 5" stroke="#ff6b2b" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M15.5 10L19 7" stroke="#ff6b2b" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="logo-text">Sneaker<span>Radar</span></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#">Comparer</a></li>
+    <li><a href="#">Mon quiz</a></li>
+    <li><a href="#">Alertes</a></li>
+    <li><a href="#">Blog</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="btn-login" onclick="openModal('login')">Connexion</button>
+    <button class="btn-signup" onclick="openModal('signup')">S'inscrire</button>
+  </div>
+</nav>
+
+<!-- MODAL AUTH -->
+<div class="modal-overlay" id="authModal" onclick="closeModal(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeAuthModal()">✕</button>
+    <h2>Bienvenue sur <span>Sneaker</span>Radar</h2>
+    <p>Rejoignez des milliers de chasseurs de bonnes affaires</p>
+    <div class="modal-tabs">
+      <button class="modal-tab active" id="tabSignup" onclick="switchTab('signup')">Inscription</button>
+      <button class="modal-tab" id="tabLogin" onclick="switchTab('login')">Connexion</button>
+    </div>
+    <div id="formSignup">
+      <div class="form-group"><label>Prénom</label><input type="text" placeholder="Votre prénom"></div>
+      <div class="form-group"><label>Email</label><input type="email" placeholder="votre@email.fr"></div>
+      <div class="form-group"><label>Mot de passe</label><input type="password" placeholder="Minimum 8 caractères"></div>
+      <button class="btn-submit" onclick="(function(){
+  var p=document.querySelector('#formSignup input[type=text]').value;
+  var e=document.querySelector('#formSignup input[type=email]').value;
+  if(!e){alert('Merci de renseigner votre email.');return;}
+  envoyerDonnees({type:'inscription',prenom:p,email:e,source:'Accueil'});
+  alert('Inscription enregistrée ! Merci '+p+' 🎉');
+  document.getElementById('authModal').classList.remove('active');
+})()">CRÉER MON COMPTE ⚡</button>
+      <div class="modal-divider"><span>ou</span></div>
+      <button class="btn-google">
+        <svg width="16" height="16" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+        Continuer avec Google
+      </button>
+    </div>
+    <div id="formLogin" style="display:none">
+      <div class="form-group"><label>Email</label><input type="email" placeholder="votre@email.fr"></div>
+      <div class="form-group"><label>Mot de passe</label><input type="password" placeholder="Votre mot de passe"></div>
+      <button class="btn-submit" onclick="(function(){
+  var e=document.querySelector('#formLogin input[type=email]').value;
+  if(!e){alert('Merci de renseigner votre email.');return;}
+  envoyerDonnees({type:'connexion',email:e,source:'Accueil'});
+  alert('Connexion enregistrée !');
+  document.getElementById('authModal').classList.remove('active');
+})()">SE CONNECTER ⚡</button>
+      <div class="modal-divider"><span>ou</span></div>
+      <button class="btn-google">
+        <svg width="16" height="16" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+        Continuer avec Google
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- HERO (sombre) -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="hero-badge-dot"></span>
+      Comparateur en temps réel • 20+ marchands partenaires
+    </div>
+    <h1 style="font-size:clamp(32px,5vw,58px);letter-spacing:0px;line-height:1.1;">TROUVE LA <span class="c-orange">MEILLEURE</span> <span class="c-outline" style="-webkit-text-stroke:2px rgba(255,255,255,0.35);color:transparent;">BASKET</span></h1>
+    <p class="hero-sub">Comparez les prix sur tous les grands sites, recevez des alertes et trouvez la basket parfaite selon votre profil.</p>
+    <div class="search-bar">
+      <input type="text" placeholder="Ex : Nike Air Max, Adidas Stan Smith, New Balance 990...">
+      <button class="btn-search">CHERCHER ⚡</button>
+    </div>
+    <div class="hero-tags">
+      <span class="hero-tag">🏃 Running</span>
+      <span class="hero-tag">👟 Lifestyle</span>
+      <span class="hero-tag">🏀 Basketball</span>
+      <span class="hero-tag">⛰️ Trail</span>
+      <span class="hero-tag">🔥 -50% et plus</span>
+      
+    </div>
+  </div>
+</section>
+
+<!-- STATS (bande orange) -->
+<div class="stats-wrap">
+  <div class="stats">
+    <div class="stat"><div class="stat-num">50K+</div><div class="stat-label">Baskets comparées</div></div>
+    <div class="stat"><div class="stat-num">20+</div><div class="stat-label">Marchands partenaires</div></div>
+    <div class="stat"><div class="stat-num">12K</div><div class="stat-label">Alertes envoyées</div></div>
+    <div class="stat"><div class="stat-num">-32%</div><div class="stat-label">Économie moyenne</div></div>
+  </div>
+</div>
+
+<!-- MARQUES (fond blanc) -->
+<div class="brands-section">
+  <section class="section">
+    <div class="section-header">
+      <div class="section-title">Marques les plus <span class="c-orange">recherchées</span></div>
+      <a href="#" class="section-link">Voir toutes les marques →</a>
+    </div>
+    <div class="brands-grid">
+      <div class="brand-card">
+        <span class="brand-trend">#1</span>
+        <div class="brand-logo" style="background:#111;">
+          <svg viewBox="0 0 60 30" width="52" height="26"><path d="M5 20 Q28 5 55 14 Q35 20 5 20Z" fill="white"/></svg>
+        </div>
+        <div class="brand-name">Nike</div>
+        <div class="brand-count">8 420 modèles</div>
+      </div>
+      <div class="brand-card">
+        <span class="brand-trend">#2</span>
+        <div class="brand-logo" style="background:#000;">
+          <svg viewBox="0 0 50 40" width="44" height="35">
+            <rect x="5" y="8" width="40" height="5" rx="2" fill="white"/>
+            <rect x="5" y="17" width="40" height="5" rx="2" fill="white"/>
+            <rect x="5" y="26" width="40" height="5" rx="2" fill="white"/>
+          </svg>
+        </div>
+        <div class="brand-name">Adidas</div>
+        <div class="brand-count">6 891 modèles</div>
+      </div>
+      <div class="brand-card">
+        <div class="brand-logo" style="background:#f5c400;">
+          <span style="color:#111;font-size:17px;font-weight:900;letter-spacing:-1px;">NB</span>
+        </div>
+        <div class="brand-name">New Balance</div>
+        <div class="brand-count">3 240 modèles</div>
+      </div>
+      <div class="brand-card">
+        <div class="brand-logo" style="background:#e20019;">
+          <span style="color:#fff;font-size:13px;font-weight:900;">PUMA</span>
+        </div>
+        <div class="brand-name">Puma</div>
+        <div class="brand-count">2 780 modèles</div>
+      </div>
+      <div class="brand-card">
+        <div class="brand-logo" style="background:#0056a2;">
+          <span style="color:#fff;font-size:11px;font-weight:900;">REEBOK</span>
+        </div>
+        <div class="brand-name">Reebok</div>
+        <div class="brand-count">1 950 modèles</div>
+      </div>
+      <div class="brand-card">
+        <div class="brand-logo" style="background:#fff;border:2px solid #eee;">
+          <span style="color:#111;font-size:13px;font-weight:900;">VANS</span>
+        </div>
+        <div class="brand-name">Vans</div>
+        <div class="brand-count">1 620 modèles</div>
+      </div>
+      <div class="brand-card">
+        <div class="brand-logo" style="background:#1a1a1a;">
+          <span style="color:#fff;font-size:9px;font-weight:900;letter-spacing:.5px;">CONVERSE</span>
+        </div>
+        <div class="brand-name">Converse</div>
+        <div class="brand-count">1 340 modèles</div>
+      </div>
+      <div class="brand-card">
+        <div class="brand-logo" style="background:#00538a;">
+          <span style="color:#fff;font-size:12px;font-weight:900;">ASICS</span>
+        </div>
+        <div class="brand-name">Asics</div>
+        <div class="brand-count">1 180 modèles</div>
+      </div>
+    </div>
+
+    <!-- Marques haut de gamme / running premium -->
+    <div style="display:flex;align-items:center;gap:16px;margin:40px 0 20px;">
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;color:#1c1c1c;">
+        Haut de gamme &amp; <span style="color:#00a8cc;">Running premium</span>
+      </div>
+      <div style="flex:1;height:1px;background:#e2ddd7;"></div>
+      <span style="font-size:11px;font-weight:700;color:#fff;background:#00a8cc;padding:3px 10px;border-radius:20px;white-space:nowrap;">SÉLECTION EXPERT</span>
+    </div>
+
+    <div class="brands-grid">
+      <div class="brand-card" style="border-color:rgba(0,168,204,0.25);">
+        <div class="brand-logo" style="background:#0c2d6b;"><span style="color:#fff;font-size:11px;font-weight:900;letter-spacing:.5px;">BROOKS</span></div>
+        <div class="brand-name">Brooks</div>
+        <div class="brand-count">680 modèles</div>
+        <div style="font-size:10px;color:#00a8cc;font-weight:600;margin-top:-4px;">Running expert</div>
+      </div>
+      <div class="brand-card" style="border-color:rgba(0,168,204,0.25);">
+        <div class="brand-logo" style="background:#ff5b0f;"><span style="color:#fff;font-size:11px;font-weight:900;">HOKA</span></div>
+        <div class="brand-name">Hoka</div>
+        <div class="brand-count">520 modèles</div>
+        <div style="font-size:10px;color:#00a8cc;font-weight:600;margin-top:-4px;">Maximaliste premium</div>
+      </div>
+      <div class="brand-card" style="border-color:rgba(0,168,204,0.25);">
+        <div class="brand-logo" style="background:#c8102e;"><span style="color:#fff;font-size:10px;font-weight:900;letter-spacing:.3px;">SAUCONY</span></div>
+        <div class="brand-name">Saucony</div>
+        <div class="brand-count">440 modèles</div>
+        <div style="font-size:10px;color:#00a8cc;font-weight:600;margin-top:-4px;">Performance &amp; style</div>
+      </div>
+      <div class="brand-card" style="border-color:rgba(0,168,204,0.25);">
+        <div class="brand-logo" style="background:#1c1c1c;"><span style="color:#fff;font-size:14px;font-weight:900;letter-spacing:1px;">On</span></div>
+        <div class="brand-name">On Running</div>
+        <div class="brand-count">310 modèles</div>
+        <div style="font-size:10px;color:#00a8cc;font-weight:600;margin-top:-4px;">Swiss engineering</div>
+      </div>
+      <div class="brand-card" style="border-color:rgba(0,168,204,0.25);">
+        <div class="brand-logo" style="background:#1b4332;"><span style="color:#fff;font-size:10px;font-weight:900;letter-spacing:.3px;">SALOMON</span></div>
+        <div class="brand-name">Salomon</div>
+        <div class="brand-count">390 modèles</div>
+        <div style="font-size:10px;color:#00a8cc;font-weight:600;margin-top:-4px;">Trail &amp; outdoor</div>
+      </div>
+      <div class="brand-card" style="border-color:rgba(0,168,204,0.25);">
+        <div class="brand-logo" style="background:#003087;"><span style="color:#fff;font-size:10px;font-weight:900;letter-spacing:.3px;">MIZUNO</span></div>
+        <div class="brand-name">Mizuno</div>
+        <div class="brand-count">360 modèles</div>
+        <div style="font-size:10px;color:#00a8cc;font-weight:600;margin-top:-4px;">Running japonais</div>
+      </div>
+      <div class="brand-card" style="border-color:rgba(0,168,204,0.25);">
+        <div class="brand-logo" style="background:#5c4033;"><span style="color:#fff;font-size:10px;font-weight:900;letter-spacing:.3px;">MERRELL</span></div>
+        <div class="brand-name">Merrell</div>
+        <div class="brand-count">280 modèles</div>
+        <div style="font-size:10px;color:#00a8cc;font-weight:600;margin-top:-4px;">Trail &amp; randonnée</div>
+      </div>
+      <div class="brand-card" style="border-color:rgba(0,168,204,0.25);">
+        <div class="brand-logo" style="background:#1c1c1c;border:2px solid #333;"><span style="color:#ff6b2b;font-size:12px;font-weight:900;letter-spacing:.5px;">ALTRA</span></div>
+        <div class="brand-name">Altra</div>
+        <div class="brand-count">190 modèles</div>
+        <div style="font-size:10px;color:#00a8cc;font-weight:600;margin-top:-4px;">Zero drop running</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- DEALS (fond perle) -->
+<div class="deals-section">
+  <section class="section">
+    <div class="section-header">
+      <div class="section-title">Meilleures <span class="c-orange">affaires</span> du jour</div>
+      <a href="#" class="section-link">Voir tout →</a>
+    </div>
+    <div class="deals-grid">
+      <div class="deal-card">
+        <div class="deal-img">
+          <span class="deal-badge">-32%</span>
+          <button class="deal-fav">♡</button>
+          <svg width="110" height="65" viewBox="0 0 120 60">
+            <path d="M10 38C15 23,30 17,50 21L100 29C110 30,110 37,100 38L50 45C32 48,16 44,10 38Z" fill="#00a8cc" opacity=".9"/>
+            <circle cx="25" cy="47" r="7" fill="#007fa0"/>
+            <circle cx="75" cy="47" r="7" fill="#007fa0"/>
+            <path d="M50 21L57 7" stroke="white" stroke-width="2" stroke-linecap="round"/>
+            <path d="M60 23L69 11" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="deal-info">
+          <div class="deal-brand">NIKE</div>
+          <div class="deal-name">Air Force 1 '07</div>
+          <div class="deal-prices"><span class="deal-price">74 €</span><span class="deal-old">109 €</span></div>
+          <div class="deal-stores">Disponible sur 5 marchands</div>
+        </div>
+      </div>
+      <div class="deal-card">
+        <div class="deal-img">
+          <span class="deal-badge">-25%</span>
+          <button class="deal-fav">♡</button>
+          <svg width="110" height="65" viewBox="0 0 120 60">
+            <path d="M10 38C15 23,30 17,50 21L100 29C110 30,110 37,100 38L50 45C32 48,16 44,10 38Z" fill="#e8e4de"/>
+            <rect x="30" y="27" width="48" height="4" fill="#aaa" rx="2"/>
+            <rect x="30" y="34" width="48" height="4" fill="#aaa" rx="2"/>
+            <circle cx="25" cy="47" r="7" fill="#ccc"/>
+            <circle cx="75" cy="47" r="7" fill="#ccc"/>
+          </svg>
+        </div>
+        <div class="deal-info">
+          <div class="deal-brand">ADIDAS</div>
+          <div class="deal-name">Stan Smith</div>
+          <div class="deal-prices"><span class="deal-price">65 €</span><span class="deal-old">87 €</span></div>
+          <div class="deal-stores">Disponible sur 7 marchands</div>
+        </div>
+      </div>
+      <div class="deal-card">
+        <div class="deal-img">
+          <span class="deal-badge">-18%</span>
+          <button class="deal-fav">♡</button>
+          <svg width="110" height="65" viewBox="0 0 120 60">
+            <path d="M10 38C15 23,30 17,50 21L100 29C110 30,110 37,100 38L50 45C32 48,16 44,10 38Z" fill="#f5c400" opacity=".9"/>
+            <circle cx="25" cy="47" r="7" fill="#d4a800"/>
+            <circle cx="75" cy="47" r="7" fill="#d4a800"/>
+          </svg>
+        </div>
+        <div class="deal-info">
+          <div class="deal-brand">NEW BALANCE</div>
+          <div class="deal-name">990v5 Made in USA</div>
+          <div class="deal-prices"><span class="deal-price">159 €</span><span class="deal-old">195 €</span></div>
+          <div class="deal-stores">Disponible sur 3 marchands</div>
+        </div>
+      </div>
+      <div class="deal-card">
+        <div class="deal-img">
+          <span class="deal-badge">-40%</span>
+          <button class="deal-fav">♡</button>
+          <svg width="110" height="65" viewBox="0 0 120 60">
+            <path d="M10 38C15 23,30 17,50 21L100 29C110 30,110 37,100 38L50 45C32 48,16 44,10 38Z" fill="#ff6b2b" opacity=".85"/>
+            <circle cx="25" cy="47" r="7" fill="#e55a1f"/>
+            <circle cx="75" cy="47" r="7" fill="#e55a1f"/>
+          </svg>
+        </div>
+        <div class="deal-info">
+          <div class="deal-brand">PUMA</div>
+          <div class="deal-name">Suede Classic XXI</div>
+          <div class="deal-prices"><span class="deal-price">49 €</span><span class="deal-old">80 €</span></div>
+          <div class="deal-stores">Disponible sur 6 marchands</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ALERTE -->
+<div class="alert-wrap">
+  <div class="alert-section">
+    <div class="alert-left">
+      <h2>Ne ratez plus aucune<br><span class="c-orange">bonne affaire</span></h2>
+      <p>Entrez votre email et recevez une alerte dès qu'une basket de votre liste de souhaits baisse de prix. Gratuit, sans spam.</p>
+    </div>
+    <div class="alert-right">
+      <input class="alert-input" type="email" placeholder="votre@email.fr">
+      <button class="btn-alert" onclick="(function(){
+  var e=document.querySelector('.alert-input').value;
+  if(!e){alert('Merci de renseigner votre email.');return;}
+  envoyerDonnees({type:'newsletter',email:e,source:'Accueil - Section Alerte'});
+  alert('Alerte créée ! Vous serez notifié des meilleures offres 🎉');
+  document.querySelector('.alert-input').value='';
+})()">CRÉER MON ALERTE ⚡</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">
+    <div style="width:28px;height:28px;background:var(--orange);border-radius:6px;display:flex;align-items:center;justify-content:center;">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+        <path d="M3 13C5 9,9 7,13 9L20 11C22 11.5,22 13,20 13.5L13 16C10 17,6 16,4 14Z" fill="white"/>
+      </svg>
+    </div>
+    Sneaker<span>Radar</span>
+  </div>
+  <div class="footer-links">
+    <a href="#" onclick="openLegal('cgu')">CGU</a>
+    <a href="#" onclick="openLegal('cgv')">CGV</a>
+    <a href="#" onclick="openLegal('privacy')">Politique de confidentialité</a>
+    <a href="#" onclick="openLegal('cookies')">Gestion des cookies</a>
+    <a href="#">Contact</a>
+    <a href="#">À propos</a>
+  </div>
+  <div class="footer-copy">© 2025 SneakerRadar.fr — Tous droits réservés</div>
+</footer>
+
+<!-- COOKIES -->
+<div class="cookie-banner" id="cookieBanner">
+  <div class="cookie-text">
+    🍪 Nous utilisons des cookies pour améliorer votre expérience, analyser le trafic et personnaliser les offres.
+    <a href="#" onclick="openLegal('cookies')"> En savoir plus</a>
+  </div>
+  <div class="cookie-btns">
+    <button class="btn-cookie-refuse" onclick="refuseCookies()">Refuser</button>
+    <button class="btn-cookie-accept" onclick="acceptCookies()">Accepter tout</button>
+  </div>
+</div>
+
+<!-- LEGALES -->
+<div class="legal-modal" id="legalModal" onclick="closeLegal(event)">
+  <div class="legal-box">
+    <div class="legal-header">
+      <h3 id="legalTitle"></h3>
+      <button class="modal-close" onclick="closeLegalModal()">✕</button>
+    </div>
+    <div class="legal-body" id="legalContent"></div>
+  </div>
+</div>
+
+<script>
+  function openModal(tab){document.getElementById('authModal').classList.add('active');switchTab(tab);}
+  function closeAuthModal(){document.getElementById('authModal').classList.remove('active');}
+  function closeModal(e){if(e.target===document.getElementById('authModal'))closeAuthModal();}
+  function switchTab(tab){
+    document.getElementById('tabSignup').classList.toggle('active',tab==='signup');
+    document.getElementById('tabLogin').classList.toggle('active',tab==='login');
+    document.getElementById('formSignup').style.display=tab==='signup'?'block':'none';
+    document.getElementById('formLogin').style.display=tab==='login'?'block':'none';
+  }
+  function acceptCookies(){document.getElementById('cookieBanner').classList.add('hidden');localStorage.setItem('cookies','accepted');}
+  function refuseCookies(){document.getElementById('cookieBanner').classList.add('hidden');localStorage.setItem('cookies','refused');}
+  if(localStorage.getItem('cookies'))document.getElementById('cookieBanner').classList.add('hidden');
+
+  const legalTexts={
+    cgu:{title:'Conditions Générales d\'<span style="color:var(--orange)">Utilisation</span>',content:'<h4>1. Objet</h4><p>Les présentes CGU régissent l\'utilisation du site SneakerRadar.fr, comparateur de prix de chaussures de sport.</p><h4>2. Services proposés</h4><p>SneakerRadar.fr est un service de comparaison de prix permettant de trouver les meilleures offres. Le site ne réalise aucune vente directe.</p><h4>3. Propriété intellectuelle</h4><p>Tout le contenu est la propriété exclusive de SneakerRadar.fr. Toute reproduction est interdite sans autorisation.</p><h4>4. Responsabilité</h4><p>SneakerRadar.fr ne peut être tenu responsable des prix affichés par les marchands partenaires.</p>'},
+    cgv:{title:'Conditions Générales de <span style="color:var(--orange)">Vente</span>',content:'<h4>1. Absence de vente directe</h4><p>SneakerRadar.fr est un comparateur de prix et ne procède à aucune vente directe.</p><h4>2. Liens affiliés</h4><p>Les liens peuvent être des liens d\'affiliation. SneakerRadar.fr peut percevoir une commission sur les ventes réalisées, sans coût supplémentaire pour l\'acheteur.</p><h4>3. Prix et disponibilité</h4><p>Les prix sont fournis à titre indicatif et peuvent évoluer.</p>'},
+    privacy:{title:'Politique de <span style="color:var(--orange)">Confidentialité</span>',content:'<h4>1. Données collectées</h4><p>SneakerRadar.fr collecte : adresse email, préférences de recherche, historique de navigation.</p><h4>2. Utilisation</h4><p>Vos données servent à personnaliser votre expérience. Elles ne sont jamais vendues à des tiers.</p><h4>3. Vos droits (RGPD)</h4><p>Vous disposez d\'un droit d\'accès, de rectification et de suppression. Contactez privacy@sneakerradar.fr.</p>'},
+    cookies:{title:'Gestion des <span style="color:var(--orange)">Cookies</span>',content:'<h4>Cookies essentiels</h4><p>Nécessaires au fonctionnement du site. Ne peuvent pas être désactivés.</p><h4>Cookies analytiques</h4><p>Permettent de comprendre l\'utilisation du site (Google Analytics). Peuvent être refusés.</p><h4>Cookies publicitaires</h4><p>Utilisés pour personnaliser les publicités. Peuvent être refusés sans impact sur la navigation.</p>'}
+  };
+  function openLegal(type){const d=legalTexts[type];document.getElementById('legalTitle').innerHTML=d.title;document.getElementById('legalContent').innerHTML=d.content;document.getElementById('legalModal').classList.add('active');}
+  function closeLegalModal(){document.getElementById('legalModal').classList.remove('active');}
+  function closeLegal(e){if(e.target===document.getElementById('legalModal'))closeLegalModal();}
+
+  document.querySelectorAll('.deal-fav').forEach(btn=>{
+    btn.addEventListener('click',function(){
+      this.textContent=this.textContent==='♡'?'♥':'♡';
+      this.style.color=this.textContent==='♥'?'#ff4d6d':'';
+      this.style.borderColor=this.textContent==='♥'?'#ff4d6d':'';
+    });
+  });
+</script>
+
+<script>
+var SCRIPT_URL = "VOTRE_URL_SCRIPT"; // Remplacez par votre URL Google Apps Script
+
+function envoyerDonnees(data) {
+  fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(data) })
+  .then(r => r.json()).then(res => console.log("Envoi OK", res)).catch(err => console.log("Erreur", err));
+}
+</script>
+</body>
+</html>

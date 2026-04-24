@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comparateur — SneakerRadar</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pearl:   #faf9f7;
+    --pearl2:  #f3f1ee;
+    --pearl3:  #e8e4df;
+    --dark:    #1c1c1c;
+    --dark2:   #2e2e2e;
+    --cyan:    #00a8cc;
+    --cyan2:   #007fa0;
+    --orange:  #ff6b2b;
+    --orange2: #e55a1f;
+    --white:   #ffffff;
+    --gray:    #7a7870;
+    --gray2:   #c8c4bc;
+    --text:    #1c1c1c;
+    --text2:   #5a5850;
+    --font-head: 'Barlow Condensed', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --radius: 14px;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--pearl); color:var(--text); font-family:var(--font-body); }
+
+  /* ── NAVBAR ── */
+  nav {
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 40px; height:64px;
+    background:rgba(255,255,255,0.97);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--pearl3);
+    box-shadow:0 1px 12px rgba(0,0,0,0.06);
+  }
+  .logo { display:flex; align-items:center; gap:10px; text-decoration:none; }
+  .logo-icon { width:36px; height:36px; border-radius:8px; background:var(--dark); display:flex; align-items:center; justify-content:center; }
+  .logo-text { font-family:var(--font-head); font-size:22px; font-weight:800; letter-spacing:1px; color:var(--dark); }
+  .logo-text span { color:var(--orange); }
+  .nav-links { display:flex; align-items:center; gap:32px; list-style:none; }
+  .nav-links a { font-size:13px; font-weight:500; color:var(--text2); text-decoration:none; transition:color .2s; }
+  .nav-links a:hover, .nav-links a.active { color:var(--orange); }
+  .nav-right { display:flex; align-items:center; gap:10px; }
+  .btn-login { font-family:var(--font-body); font-size:13px; font-weight:500; color:var(--text2); background:transparent; border:1px solid var(--gray2); padding:8px 16px; border-radius:8px; cursor:pointer; transition:all .2s; }
+  .btn-login:hover { border-color:var(--dark); color:var(--dark); }
+  .btn-signup { font-family:var(--font-body); font-size:13px; font-weight:600; color:var(--white); background:var(--orange); border:none; padding:9px 20px; border-radius:8px; cursor:pointer; transition:all .2s; }
+  .btn-signup:hover { background:var(--orange2); }
+
+  /* ── PAGE LAYOUT ── */
+  .page { display:flex; padding-top:64px; min-height:100vh; }
+
+  /* ── SIDEBAR FILTRES ── */
+  .sidebar {
+    width:260px; flex-shrink:0;
+    background:var(--white);
+    border-right:1px solid var(--pearl3);
+    padding:24px 20px;
+    position:sticky; top:64px; height:calc(100vh - 64px);
+    overflow-y:auto;
+  }
+
+  .sidebar-title {
+    font-family:var(--font-head); font-size:18px; font-weight:800;
+    color:var(--dark); margin-bottom:20px; letter-spacing:.5px;
+  }
+
+  .filter-group { margin-bottom:24px; }
+  .filter-label {
+    font-size:11px; font-weight:600; color:var(--gray);
+    text-transform:uppercase; letter-spacing:1px;
+    margin-bottom:10px; display:block;
+  }
+
+  .filter-options { display:flex; flex-direction:column; gap:6px; }
+
+  .filter-option {
+    display:flex; align-items:center; gap:8px;
+    font-size:13px; color:var(--text2); cursor:pointer;
+    padding:5px 8px; border-radius:8px; transition:background .15s;
+  }
+  .filter-option:hover { background:var(--pearl); }
+  .filter-option input[type="checkbox"] { accent-color:var(--orange); width:14px; height:14px; cursor:pointer; }
+  .filter-count { margin-left:auto; font-size:11px; color:var(--gray); }
+
+  .filter-tags { display:flex; flex-wrap:wrap; gap:6px; }
+  .filter-tag {
+    font-size:11px; padding:4px 12px; border-radius:20px;
+    border:1px solid var(--pearl3); background:var(--pearl);
+    color:var(--text2); cursor:pointer; transition:all .2s;
+  }
+  .filter-tag:hover, .filter-tag.active {
+    border-color:var(--orange); color:var(--orange); background:var(--white);
+  }
+
+  .price-range { display:flex; flex-direction:column; gap:8px; }
+  .price-inputs { display:flex; gap:8px; align-items:center; }
+  .price-input {
+    flex:1; background:var(--pearl); border:1px solid var(--pearl3);
+    border-radius:8px; padding:8px 10px; font-family:var(--font-body);
+    font-size:13px; color:var(--dark); outline:none; transition:border-color .2s;
+  }
+  .price-input:focus { border-color:var(--orange); }
+  .price-sep { font-size:12px; color:var(--gray); }
+
+  input[type="range"] { width:100%; accent-color:var(--orange); }
+
+  .btn-reset {
+    width:100%; background:none; border:1px solid var(--pearl3);
+    color:var(--text2); font-family:var(--font-body); font-size:12px;
+    padding:8px; border-radius:8px; cursor:pointer; transition:all .2s;
+    margin-top:8px;
+  }
+  .btn-reset:hover { border-color:var(--orange); color:var(--orange); }
+
+  /* ── MAIN CONTENT ── */
+  .main { flex:1; padding:28px 32px; }
+
+  /* ── SEARCH BAR ── */
+  .search-row {
+    display:flex; gap:12px; align-items:center; margin-bottom:20px;
+  }
+  .search-wrap {
+    flex:1; display:flex; background:var(--white);
+    border:1px solid var(--pearl3); border-radius:12px;
+    padding:4px 4px 4px 16px; gap:8px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.04);
+    transition:border-color .2s;
+  }
+  .search-wrap:focus-within { border-color:var(--orange); }
+  .search-wrap input {
+    flex:1; background:none; border:none; outline:none;
+    font-family:var(--font-body); font-size:14px; color:var(--dark);
+  }
+  .search-wrap input::placeholder { color:var(--gray); }
+  .btn-search-sm {
+    background:var(--orange); color:var(--white);
+    font-family:var(--font-head); font-size:14px; font-weight:700;
+    border:none; padding:10px 20px; border-radius:9px; cursor:pointer; transition:background .2s;
+  }
+  .btn-search-sm:hover { background:var(--orange2); }
+
+  .sort-select {
+    background:var(--white); border:1px solid var(--pearl3);
+    border-radius:10px; padding:10px 14px; font-family:var(--font-body);
+    font-size:13px; color:var(--text2); outline:none; cursor:pointer;
+    box-shadow:0 2px 8px rgba(0,0,0,0.04);
+  }
+
+  /* ── RESULTATS HEADER ── */
+  .results-header {
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:16px;
+  }
+  .results-count { font-size:13px; color:var(--text2); }
+  .results-count strong { color:var(--dark); font-weight:600; }
+
+  .view-toggle { display:flex; gap:4px; }
+  .view-btn {
+    width:32px; height:32px; border-radius:8px;
+    background:none; border:1px solid var(--pearl3);
+    color:var(--gray); cursor:pointer; display:flex;
+    align-items:center; justify-content:center; transition:all .2s;
+  }
+  .view-btn.active { background:var(--orange); border-color:var(--orange); color:var(--white); }
+
+  /* FILTRES ACTIFS */
+  .active-filters { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px; }
+  .active-filter {
+    display:flex; align-items:center; gap:5px;
+    background:var(--dark); color:var(--white);
+    font-size:11px; font-weight:500;
+    padding:4px 10px; border-radius:20px;
+  }
+  .active-filter button {
+    background:none; border:none; color:rgba(255,255,255,0.6);
+    cursor:pointer; font-size:12px; padding:0; line-height:1;
+  }
+  .active-filter button:hover { color:var(--white); }
+
+  /* ── GRILLE PRODUITS ── */
+  .products-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(210px, 1fr));
+    gap:16px;
+  }
+
+  .product-card {
+    background:var(--white); border:1px solid var(--pearl3);
+    border-radius:var(--radius); overflow:hidden;
+    cursor:pointer; transition:all .25s;
+    position:relative;
+  }
+  .product-card:hover {
+    border-color:var(--orange); transform:translateY(-3px);
+    box-shadow:0 8px 28px rgba(255,107,43,0.1);
+  }
+
+  .product-img {
+    height:150px; background:var(--pearl);
+    display:flex; align-items:center; justify-content:center;
+    position:relative;
+  }
+  .product-badge {
+    position:absolute; top:10px; left:10px;
+    background:var(--orange); color:var(--white);
+    font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px;
+  }
+  .product-badge.new { background:var(--cyan); }
+  .product-fav {
+    position:absolute; top:10px; right:10px;
+    background:var(--white); border:1px solid var(--gray2);
+    color:var(--gray); width:30px; height:30px; border-radius:50%;
+    cursor:pointer; font-size:14px; display:flex;
+    align-items:center; justify-content:center; transition:all .2s;
+  }
+  .product-fav:hover { color:#ff4d6d; border-color:#ff4d6d; }
+  .product-fav.active { color:#ff4d6d; border-color:#ff4d6d; }
+
+  .product-info { padding:14px; }
+  .product-brand { font-size:11px; color:var(--cyan); font-weight:600; letter-spacing:.5px; margin-bottom:3px; }
+  .product-name { font-size:14px; font-weight:500; color:var(--dark); margin-bottom:4px; line-height:1.3; }
+  .product-tags { display:flex; gap:4px; margin-bottom:10px; flex-wrap:wrap; }
+  .product-tag { font-size:10px; padding:2px 8px; border-radius:10px; background:var(--pearl); color:var(--text2); }
+
+  .product-prices { display:flex; align-items:baseline; gap:8px; margin-bottom:8px; }
+  .product-price { font-family:var(--font-head); font-size:24px; font-weight:800; color:var(--orange); }
+  .product-old { font-size:12px; color:var(--gray); text-decoration:line-through; }
+
+  .product-meta { display:flex; align-items:center; justify-content:space-between; }
+  .product-stores { font-size:11px; color:var(--gray); }
+  .product-trend {
+    font-size:11px; font-weight:600;
+    display:flex; align-items:center; gap:3px;
+  }
+  .trend-down { color:#3B6D11; }
+  .trend-up { color:#A32D2D; }
+  .trend-stable { color:var(--gray); }
+
+  .btn-compare {
+    width:100%; background:var(--dark); color:var(--white);
+    font-family:var(--font-head); font-size:14px; font-weight:700;
+    border:none; padding:10px; border-radius:8px;
+    cursor:pointer; margin-top:10px; transition:background .2s;
+    letter-spacing:.5px;
+  }
+  .btn-compare:hover { background:var(--orange); }
+
+  /* ── PAGINATION ── */
+  .pagination {
+    display:flex; justify-content:center; align-items:center;
+    gap:6px; margin-top:40px; padding-bottom:40px;
+  }
+  .page-btn {
+    width:36px; height:36px; border-radius:8px;
+    background:var(--white); border:1px solid var(--pearl3);
+    color:var(--text2); font-size:13px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition:all .2s;
+  }
+  .page-btn:hover { border-color:var(--orange); color:var(--orange); }
+  .page-btn.active { background:var(--orange); border-color:var(--orange); color:var(--white); }
+  .page-btn.arrow { font-size:16px; }
+
+  /* ── BANNER ALERTE ── */
+  .alert-banner {
+    background:var(--dark); border-radius:12px; padding:16px 20px;
+    display:flex; align-items:center; gap:16px; margin-bottom:24px;
+  }
+  .alert-banner-dot { width:8px; height:8px; border-radius:50%; background:var(--orange); animation:pulse 2s infinite; flex-shrink:0; }
+  @keyframes pulse { 0%,100%{opacity:1}50%{opacity:.3} }
+  .alert-banner-text { font-size:13px; color:rgba(255,255,255,0.7); flex:1; }
+  .alert-banner-text strong { color:var(--white); }
+  .btn-alert-sm {
+    background:var(--orange); color:var(--white);
+    font-family:var(--font-head); font-size:13px; font-weight:700;
+    border:none; padding:8px 16px; border-radius:8px; cursor:pointer;
+    white-space:nowrap; transition:background .2s; flex-shrink:0;
+  }
+  .btn-alert-sm:hover { background:var(--orange2); }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <a href="index.html" class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+        <path d="M3 13C5 9,9 7,13 9L20 11C22 11.5,22 13,20 13.5L13 16C10 17,6 16,4 14Z" fill="#ff6b2b"/>
+        <circle cx="7.5" cy="17.5" r="2" fill="#ff6b2b"/>
+        <circle cx="15.5" cy="17.5" r="2" fill="#ff6b2b"/>
+        <path d="M13 9L15.5 5" stroke="#ff6b2b" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M15.5 10L19 7" stroke="#ff6b2b" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="logo-text">Sneaker<span>Radar</span></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Accueil</a></li>
+    <li><a href="#" class="active">Comparer</a></li>
+    <li><a href="#">Mon quiz</a></li>
+    <li><a href="#">Alertes</a></li>
+    <li><a href="#">Blog</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="btn-login">Connexion</button>
+    <button class="btn-signup">S'inscrire</button>
+  </div>
+</nav>
+
+<div class="page">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-title">FILTRES</div>
+
+    <!-- Marques -->
+    <div class="filter-group">
+      <span class="filter-label">Marque</span>
+      <div class="filter-options">
+        <label class="filter-option"><input type="checkbox" checked> Nike <span class="filter-count">1 240</span></label>
+        <label class="filter-option"><input type="checkbox" checked> Adidas <span class="filter-count">980</span></label>
+        <label class="filter-option"><input type="checkbox"> New Balance <span class="filter-count">540</span></label>
+        <label class="filter-option"><input type="checkbox"> Puma <span class="filter-count">420</span></label>
+        <label class="filter-option"><input type="checkbox"> Hoka <span class="filter-count">280</span></label>
+        <label class="filter-option"><input type="checkbox"> Brooks <span class="filter-count">190</span></label>
+        <label class="filter-option"><input type="checkbox"> Saucony <span class="filter-count">170</span></label>
+        <label class="filter-option"><input type="checkbox"> On Running <span class="filter-count">150</span></label>
+        <label class="filter-option"><input type="checkbox"> Asics <span class="filter-count">310</span></label>
+        <label class="filter-option"><input type="checkbox"> Vans <span class="filter-count">260</span></label>
+      </div>
+    </div>
+
+    <!-- Categorie -->
+    <div class="filter-group">
+      <span class="filter-label">Catégorie</span>
+      <div class="filter-tags">
+        <span class="filter-tag active">Tous</span>
+        <span class="filter-tag">Running</span>
+        <span class="filter-tag">Lifestyle</span>
+        <span class="filter-tag">Basketball</span>
+        <span class="filter-tag">Trail</span>
+        <span class="filter-tag">Tennis</span>
+        <span class="filter-tag">Skateboard</span>
+      </div>
+    </div>
+
+    <!-- Genre -->
+    <div class="filter-group">
+      <span class="filter-label">Genre</span>
+      <div class="filter-tags">
+        <span class="filter-tag active">Tous</span>
+        <span class="filter-tag">Homme</span>
+        <span class="filter-tag">Femme</span>
+        <span class="filter-tag">Enfant</span>
+      </div>
+    </div>
+
+    <!-- Pointure -->
+    <div class="filter-group">
+      <span class="filter-label">Pointure</span>
+      <div class="filter-tags" style="gap:4px;">
+        <span class="filter-tag" style="padding:3px 8px;">36</span>
+        <span class="filter-tag" style="padding:3px 8px;">37</span>
+        <span class="filter-tag" style="padding:3px 8px;">38</span>
+        <span class="filter-tag active" style="padding:3px 8px;">39</span>
+        <span class="filter-tag active" style="padding:3px 8px;">40</span>
+        <span class="filter-tag active" style="padding:3px 8px;">41</span>
+        <span class="filter-tag active" style="padding:3px 8px;">42</span>
+        <span class="filter-tag" style="padding:3px 8px;">43</span>
+        <span class="filter-tag" style="padding:3px 8px;">44</span>
+        <span class="filter-tag" style="padding:3px 8px;">45</span>
+        <span class="filter-tag" style="padding:3px 8px;">46</span>
+      </div>
+    </div>
+
+    <!-- Prix -->
+    <div class="filter-group">
+      <span class="filter-label">Budget</span>
+      <div class="price-range">
+        <input type="range" min="0" max="500" value="250" id="priceRange" oninput="document.getElementById('priceMax').value=this.value">
+        <div class="price-inputs">
+          <input class="price-input" type="number" value="0" placeholder="Min">
+          <span class="price-sep">—</span>
+          <input class="price-input" type="number" value="250" placeholder="Max" id="priceMax">
+          <span class="price-sep">€</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Remise -->
+    <div class="filter-group">
+      <span class="filter-label">Remise minimum</span>
+      <div class="filter-tags">
+        <span class="filter-tag">-10%</span>
+        <span class="filter-tag active">-20%</span>
+        <span class="filter-tag">-30%</span>
+        <span class="filter-tag">-50%</span>
+      </div>
+    </div>
+
+    <!-- Marchands -->
+    <div class="filter-group">
+      <span class="filter-label">Marchand</span>
+      <div class="filter-options">
+        <label class="filter-option"><input type="checkbox" checked> Zalando <span class="filter-count">4 200</span></label>
+        <label class="filter-option"><input type="checkbox" checked> Amazon <span class="filter-count">3 800</span></label>
+        <label class="filter-option"><input type="checkbox"> Foot Locker <span class="filter-count">1 200</span></label>
+        <label class="filter-option"><input type="checkbox"> Nike.com <span class="filter-count">980</span></label>
+        <label class="filter-option"><input type="checkbox"> Adidas.fr <span class="filter-count">860</span></label>
+        <label class="filter-option"><input type="checkbox"> Courir <span class="filter-count">640</span></label>
+      </div>
+    </div>
+
+    <button class="btn-reset" onclick="resetFilters()">↺ Réinitialiser les filtres</button>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- Barre de recherche -->
+    <div class="search-row">
+      <div class="search-wrap">
+        <input type="text" placeholder="Rechercher une basket (ex: Nike Air Max, Adidas Stan Smith...)" id="searchInput">
+        <button class="btn-search-sm">CHERCHER ⚡</button>
+      </div>
+      <select class="sort-select" onchange="sortProducts(this.value)">
+        <option value="price_asc">Prix croissant</option>
+        <option value="price_desc">Prix décroissant</option>
+        <option value="discount">Meilleures remises</option>
+        <option value="popular" selected>Les plus populaires</option>
+        <option value="new">Nouveautés</option>
+      </select>
+    </div>
+
+    <!-- Filtres actifs -->
+    <div class="active-filters" id="activeFilters">
+      <div class="active-filter">Nike <button onclick="removeFilter(this)">✕</button></div>
+      <div class="active-filter">Adidas <button onclick="removeFilter(this)">✕</button></div>
+      <div class="active-filter">Pointures 39-42 <button onclick="removeFilter(this)">✕</button></div>
+      <div class="active-filter">-20% min <button onclick="removeFilter(this)">✕</button></div>
+    </div>
+
+    <!-- Bannière alerte -->
+    <div class="alert-banner">
+      <div class="alert-banner-dot"></div>
+      <div class="alert-banner-text"><strong>3 baskets</strong> de votre liste de souhaits ont baissé de prix aujourd'hui — Nike Air Max 270, Adidas Ultraboost, New Balance 990</div>
+      <button class="btn-alert-sm" onclick="(function(){
+  var email=prompt('Votre email pour créer une alerte :');
+  if(!email)return;
+  var basket=prompt('Nom de la basket à surveiller :');
+  if(!basket)return;
+  var prix=prompt('Prix cible en € :');
+  envoyerDonnees({type:'alerte',email:email,basket:basket,prix:prix,source:'Comparateur'});
+  alert('Alerte créée pour '+basket+' ! 🔔');
+})()">Voir mes alertes ⚡</button>
+    </div>
+
+    <!-- Header résultats -->
+    <div class="results-header">
+      <div class="results-count"><strong>247 baskets</strong> trouvées</div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="view-toggle">
+          <button class="view-btn active" title="Grille">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect x="0" y="0" width="6" height="6" rx="1"/><rect x="8" y="0" width="6" height="6" rx="1"/><rect x="0" y="8" width="6" height="6" rx="1"/><rect x="8" y="8" width="6" height="6" rx="1"/></svg>
+          </button>
+          <button class="view-btn" title="Liste">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect x="0" y="0" width="14" height="3" rx="1"/><rect x="0" y="5.5" width="14" height="3" rx="1"/><rect x="0" y="11" width="14" height="3" rx="1"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grille produits -->
+    <div class="products-grid" id="productsGrid">
+
+      <!-- Produit 1 -->
+      <div class="product-card">
+        <div class="product-img">
+          <span class="product-badge">-32%</span>
+          <button class="product-fav active">♥</button>
+          <svg width="120" height="70" viewBox="0 0 130 65">
+            <path d="M10 40C15 23,32 16,52 21L105 30C116 31,116 38,105 39L52 47C33 50,15 46,10 40Z" fill="#00a8cc" opacity=".9"/>
+            <circle cx="26" cy="48" r="8" fill="#007fa0"/>
+            <circle cx="78" cy="48" r="8" fill="#007fa0"/>
+            <path d="M52 21L59 6" stroke="white" stroke-width="2" stroke-linecap="round"/>
+            <path d="M63 23L73 10" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="product-info">
+          <div class="product-brand">NIKE</div>
+          <div class="product-name">Air Force 1 '07 Low</div>
+          <div class="product-tags">
+            <span class="product-tag">Lifestyle</span>
+            <span class="product-tag">Homme</span>
+          </div>
+          <div class="product-prices">
+            <span class="product-price">74 €</span>
+            <span class="product-old">109 €</span>
+          </div>
+          <div class="product-meta">
+            <span class="product-stores">5 marchands</span>
+            <span class="product-trend trend-down">↓ -15% ce mois</span>
+          </div>
+          <button class="btn-compare">COMPARER LES PRIX</button>
+        </div>
+      </div>
+
+      <!-- Produit 2 -->
+      <div class="product-card">
+        <div class="product-img">
+          <span class="product-badge">-25%</span>
+          <button class="product-fav">♡</button>
+          <svg width="120" height="70" viewBox="0 0 130 65">
+            <path d="M10 40C15 23,32 16,52 21L105 30C116 31,116 38,105 39L52 47C33 50,15 46,10 40Z" fill="#e8e4de"/>
+            <rect x="32" y="28" width="52" height="4" fill="#aaa" rx="2"/>
+            <rect x="32" y="35" width="52" height="4" fill="#aaa" rx="2"/>
+            <circle cx="26" cy="48" r="8" fill="#ccc"/>
+            <circle cx="78" cy="48" r="8" fill="#ccc"/>
+          </svg>
+        </div>
+        <div class="product-info">
+          <div class="product-brand">ADIDAS</div>
+          <div class="product-name">Stan Smith</div>
+          <div class="product-tags">
+            <span class="product-tag">Lifestyle</span>
+            <span class="product-tag">Mixte</span>
+          </div>
+          <div class="product-prices">
+            <span class="product-price">65 €</span>
+            <span class="product-old">87 €</span>
+          </div>
+          <div class="product-meta">
+            <span class="product-stores">7 marchands</span>
+            <span class="product-trend trend-down">↓ -8% ce mois</span>
+          </div>
+          <button class="btn-compare">COMPARER LES PRIX</button>
+        </div>
+      </div>
+
+      <!-- Produit 3 -->
+      <div class="product-card">
+        <div class="product-img">
+          <span class="product-badge new">NEW</span>
+          <button class="product-fav">♡</button>
+          <svg width="120" height="70" viewBox="0 0 130 65">
+            <path d="M10 40C15 23,32 16,52 21L105 30C116 31,116 38,105 39L52 47C33 50,15 46,10 40Z" fill="#ff5b0f" opacity=".9"/>
+            <circle cx="26" cy="48" r="8" fill="#d44a00"/>
+            <circle cx="78" cy="48" r="8" fill="#d44a00"/>
+            <path d="M52 21L57 8" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="product-info">
+          <div class="product-brand">HOKA</div>
+          <div class="product-name">Clifton 9</div>
+          <div class="product-tags">
+            <span class="product-tag">Running</span>
+            <span class="product-tag">Route</span>
+          </div>
+          <div class="product-prices">
+            <span class="product-price">140 €</span>
+            <span class="product-old">160 €</span>
+          </div>
+          <div class="product-meta">
+            <span class="product-stores">4 marchands</span>
+            <span class="product-trend trend-stable">→ Stable</span>
+          </div>
+          <button class="btn-compare">COMPARER LES PRIX</button>
+        </div>
+      </div>
+
+      <!-- Produit 4 -->
+      <div class="product-card">
+        <div class="product-img">
+          <span class="product-badge">-40%</span>
+          <button class="product-fav">♡</button>
+          <svg width="120" height="70" viewBox="0 0 130 65">
+            <path d="M10 40C15 23,32 16,52 21L105 30C116 31,116 38,105 39L52 47C33 50,15 46,10 40Z" fill="#f5c400" opacity=".9"/>
+            <circle cx="26" cy="48" r="8" fill="#d4a800"/>
+            <circle cx="78" cy="48" r="8" fill="#d4a800"/>
+          </svg>
+        </div>
+        <div class="product-info">
+          <div class="product-brand">NEW BALANCE</div>
+          <div class="product-name">990v5 Made in USA</div>
+          <div class="product-tags">
+            <span class="product-tag">Running</span>
+            <span class="product-tag">Premium</span>
+          </div>
+          <div class="product-prices">
+            <span class="product-price">117 €</span>
+            <span class="product-old">195 €</span>
+          </div>
+          <div class="product-meta">
+            <span class="product-stores">3 marchands</span>
+            <span class="product-trend trend-down">↓ -22% ce mois</span>
+          </div>
+          <button class="btn-compare">COMPARER LES PRIX</button>
+        </div>
+      </div>
+
+      <!-- Produit 5 -->
+      <div class="product-card">
+        <div class="product-img">
+          <span class="product-badge">-18%</span>
+          <button class="product-fav">♡</button>
+          <svg width="120" height="70" viewBox="0 0 130 65">
+            <path d="M10 40C15 23,32 16,52 21L105 30C116 31,116 38,105 39L52 47C33 50,15 46,10 40Z" fill="#1c1c1c" opacity=".85"/>
+            <circle cx="26" cy="48" r="8" fill="#333"/>
+            <circle cx="78" cy="48" r="8" fill="#333"/>
+            <path d="M52 21L56 8" stroke="#ff6b2b" stroke-width="2" stroke-linecap="round"/>
+            <path d="M62 23L70 11" stroke="#ff6b2b" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="product-info">
+          <div class="product-brand">ON RUNNING</div>
+          <div class="product-name">Cloudmonster 2</div>
+          <div class="product-tags">
+            <span class="product-tag">Running</span>
+            <span class="product-tag">Premium</span>
+          </div>
+          <div class="product-prices">
+            <span class="product-price">139 €</span>
+            <span class="product-old">170 €</span>
+          </div>
+          <div class="product-meta">
+            <span class="product-stores">5 marchands</span>
+            <span class="product-trend trend-down">↓ -5% ce mois</span>
+          </div>
+          <button class="btn-compare">COMPARER LES PRIX</button>
+        </div>
+      </div>
+
+      <!-- Produit 6 -->
+      <div class="product-card">
+        <div class="product-img">
+          <span class="product-badge">-22%</span>
+          <button class="product-fav">♡</button>
+          <svg width="120" height="70" viewBox="0 0 130 65">
+            <path d="M10 40C15 23,32 16,52 21L105 30C116 31,116 38,105 39L52 47C33 50,15 46,10 40Z" fill="#c8102e" opacity=".85"/>
+            <circle cx="26" cy="48" r="8" fill="#a00020"/>
+            <circle cx="78" cy="48" r="8" fill="#a00020"/>
+          </svg>
+        </div>
+        <div class="product-info">
+          <div class="product-brand">SAUCONY</div>
+          <div class="product-name">Kinvara 14</div>
+          <div class="product-tags">
+            <span class="product-tag">Running</span>
+            <span class="product-tag">Léger</span>
+          </div>
+          <div class="product-prices">
+            <span class="product-price">93 €</span>
+            <span class="product-old">120 €</span>
+          </div>
+          <div class="product-meta">
+            <span class="product-stores">4 marchands</span>
+            <span class="product-trend trend-up">↑ +3% ce mois</span>
+          </div>
+          <button class="btn-compare">COMPARER LES PRIX</button>
+        </div>
+      </div>
+
+      <!-- Produit 7 -->
+      <div class="product-card">
+        <div class="product-img">
+          <span class="product-badge">-35%</span>
+          <button class="product-fav">♡</button>
+          <svg width="120" height="70" viewBox="0 0 130 65">
+            <path d="M10 40C15 23,32 16,52 21L105 30C116 31,116 38,105 39L52 47C33 50,15 46,10 40Z" fill="#e20019" opacity=".85"/>
+            <circle cx="26" cy="48" r="8" fill="#c00015"/>
+            <circle cx="78" cy="48" r="8" fill="#c00015"/>
+          </svg>
+        </div>
+        <div class="product-info">
+          <div class="product-brand">PUMA</div>
+          <div class="product-name">Suede Classic XXI</div>
+          <div class="product-tags">
+            <span class="product-tag">Lifestyle</span>
+            <span class="product-tag">Mixte</span>
+          </div>
+          <div class="product-prices">
+            <span class="product-price">52 €</span>
+            <span class="product-old">80 €</span>
+          </div>
+          <div class="product-meta">
+            <span class="product-stores">6 marchands</span>
+            <span class="product-trend trend-down">↓ -12% ce mois</span>
+          </div>
+          <button class="btn-compare">COMPARER LES PRIX</button>
+        </div>
+      </div>
+
+      <!-- Produit 8 -->
+      <div class="product-card">
+        <div class="product-img">
+          <span class="product-badge">-28%</span>
+          <button class="product-fav">♡</button>
+          <svg width="120" height="70" viewBox="0 0 130 65">
+            <path d="M10 40C15 23,32 16,52 21L105 30C116 31,116 38,105 39L52 47C33 50,15 46,10 40Z" fill="#0c2d6b" opacity=".9"/>
+            <circle cx="26" cy="48" r="8" fill="#071a40"/>
+            <circle cx="78" cy="48" r="8" fill="#071a40"/>
+            <path d="M52 21L58 7" stroke="#00a8cc" stroke-width="2" stroke-linecap="round"/>
+            <path d="M62 23L71 10" stroke="#00a8cc" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="product-info">
+          <div class="product-brand">BROOKS</div>
+          <div class="product-name">Ghost 16</div>
+          <div class="product-tags">
+            <span class="product-tag">Running</span>
+            <span class="product-tag">Route</span>
+          </div>
+          <div class="product-prices">
+            <span class="product-price">101 €</span>
+            <span class="product-old">140 €</span>
+          </div>
+          <div class="product-meta">
+            <span class="product-stores">3 marchands</span>
+            <span class="product-trend trend-down">↓ -10% ce mois</span>
+          </div>
+          <button class="btn-compare">COMPARER LES PRIX</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination">
+      <button class="page-btn arrow">‹</button>
+      <button class="page-btn active">1</button>
+      <button class="page-btn">2</button>
+      <button class="page-btn">3</button>
+      <button class="page-btn">4</button>
+      <span style="color:var(--gray);font-size:13px;">...</span>
+      <button class="page-btn">21</button>
+      <button class="page-btn arrow">›</button>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  // Favoris
+  document.querySelectorAll('.product-fav').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const isActive = this.classList.toggle('active');
+      this.textContent = isActive ? '♥' : '♡';
+      this.style.color = isActive ? '#ff4d6d' : '';
+      this.style.borderColor = isActive ? '#ff4d6d' : '';
+    });
+  });
+
+  // Filtres tags
+  document.querySelectorAll('.filter-tags .filter-tag').forEach(tag => {
+    tag.addEventListener('click', function() {
+      const group = this.closest('.filter-tags');
+      const isAllTag = this.textContent.trim() === 'Tous';
+      if (isAllTag) {
+        group.querySelectorAll('.filter-tag').forEach(t => t.classList.remove('active'));
+        this.classList.add('active');
+      } else {
+        group.querySelector('.filter-tag:first-child')?.classList.remove('active');
+        this.classList.toggle('active');
+      }
+    });
+  });
+
+  // Supprimer filtre actif
+  function removeFilter(btn) {
+    btn.closest('.active-filter').remove();
+  }
+
+  // Reset filtres
+  function resetFilters() {
+    document.querySelectorAll('.filter-option input[type="checkbox"]').forEach(cb => cb.checked = false);
+    document.querySelectorAll('.filter-tag.active').forEach(t => t.classList.remove('active'));
+    document.getElementById('activeFilters').innerHTML = '';
+    document.getElementById('priceRange').value = 500;
+    document.getElementById('priceMax').value = 500;
+  }
+
+  // Vue toggle
+  document.querySelectorAll('.view-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+</script>
+
+<script>
+var SCRIPT_URL = "VOTRE_URL_SCRIPT"; // Remplacez par votre URL Google Apps Script
+
+function envoyerDonnees(data) {
+  fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(data) })
+  .then(r => r.json()).then(res => console.log("Envoi OK", res)).catch(err => console.log("Erreur", err));
+}
+</script>
+</body>
+</html>

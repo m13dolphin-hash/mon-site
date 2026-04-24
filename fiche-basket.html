@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nike Air Force 1 '07 — SneakerRadar</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pearl:#faf9f7; --pearl2:#f3f1ee; --pearl3:#e8e4df;
+    --dark:#1c1c1c; --dark2:#2e2e2e;
+    --cyan:#00a8cc; --cyan2:#007fa0;
+    --orange:#ff6b2b; --orange2:#e55a1f;
+    --white:#ffffff; --gray:#7a7870; --gray2:#c8c4bc;
+    --text:#1c1c1c; --text2:#5a5850;
+    --green:#3B6D11; --green-bg:#EAF3DE;
+    --red:#A32D2D; --red-bg:#FAEAEA;
+    --font-head:'Barlow Condensed',sans-serif;
+    --font-body:'DM Sans',sans-serif;
+    --radius:14px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--pearl);color:var(--text);font-family:var(--font-body);}
+
+  /* NAV */
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 40px;height:64px;background:rgba(255,255,255,0.97);backdrop-filter:blur(12px);border-bottom:1px solid var(--pearl3);box-shadow:0 1px 12px rgba(0,0,0,0.06);}
+  .logo{display:flex;align-items:center;gap:10px;text-decoration:none;}
+  .logo-icon{width:36px;height:36px;border-radius:8px;background:var(--dark);display:flex;align-items:center;justify-content:center;}
+  .logo-text{font-family:var(--font-head);font-size:22px;font-weight:800;letter-spacing:1px;color:var(--dark);}
+  .logo-text span{color:var(--orange);}
+  .nav-links{display:flex;align-items:center;gap:32px;list-style:none;}
+  .nav-links a{font-size:13px;font-weight:500;color:var(--text2);text-decoration:none;transition:color .2s;}
+  .nav-links a:hover{color:var(--orange);}
+  .nav-right{display:flex;align-items:center;gap:10px;}
+  .btn-login{font-family:var(--font-body);font-size:13px;font-weight:500;color:var(--text2);background:transparent;border:1px solid var(--gray2);padding:8px 16px;border-radius:8px;cursor:pointer;transition:all .2s;}
+  .btn-login:hover{border-color:var(--dark);color:var(--dark);}
+  .btn-signup{font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--white);background:var(--orange);border:none;padding:9px 20px;border-radius:8px;cursor:pointer;transition:all .2s;}
+  .btn-signup:hover{background:var(--orange2);}
+
+  /* BREADCRUMB */
+  .breadcrumb{padding:84px 40px 0;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--gray);}
+  .breadcrumb a{color:var(--gray);text-decoration:none;transition:color .2s;}
+  .breadcrumb a:hover{color:var(--orange);}
+  .breadcrumb span{color:var(--text2);}
+
+  /* LAYOUT */
+  .page{max-width:1200px;margin:0 auto;padding:20px 40px 60px;}
+
+  /* FICHE PRODUIT */
+  .product-layout{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-bottom:48px;}
+
+  /* GALERIE */
+  .gallery{}
+  .main-img{background:var(--white);border:1px solid var(--pearl3);border-radius:var(--radius);height:340px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;position:relative;overflow:hidden;}
+  .main-img-badge{position:absolute;top:16px;left:16px;background:var(--orange);color:var(--white);font-size:13px;font-weight:700;padding:5px 12px;border-radius:20px;}
+  .thumbs{display:flex;gap:8px;}
+  .thumb{width:72px;height:72px;border-radius:10px;background:var(--white);border:2px solid var(--pearl3);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:border-color .2s;overflow:hidden;flex-shrink:0;}
+  .thumb.active{border-color:var(--orange);}
+  .thumb:hover{border-color:var(--gray2);}
+
+  /* INFOS PRODUIT */
+  .product-details{}
+  .product-brand-line{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+  .brand-badge{font-size:12px;font-weight:700;color:var(--cyan);letter-spacing:1px;}
+  .category-badge{font-size:11px;padding:3px 10px;border-radius:20px;background:var(--pearl2);color:var(--text2);}
+
+  .product-title{font-family:var(--font-head);font-size:36px;font-weight:800;color:var(--dark);line-height:1.05;margin-bottom:12px;}
+
+  .rating-row{display:flex;align-items:center;gap:10px;margin-bottom:20px;}
+  .stars{color:#f5c400;font-size:15px;}
+  .rating-score{font-size:14px;font-weight:600;color:var(--dark);}
+  .rating-count{font-size:13px;color:var(--gray);}
+
+  /* PRIX HERO */
+  .price-hero{background:var(--dark);border-radius:var(--radius);padding:20px 24px;margin-bottom:20px;position:relative;overflow:hidden;}
+  .price-hero::after{content:'';position:absolute;top:-40px;right:-40px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(255,107,43,0.2) 0%,transparent 70%);}
+  .price-label{font-size:11px;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;}
+  .price-main{display:flex;align-items:baseline;gap:12px;}
+  .price-now{font-family:var(--font-head);font-size:48px;font-weight:800;color:var(--orange);line-height:1;}
+  .price-was{font-size:18px;color:rgba(255,255,255,0.4);text-decoration:line-through;}
+  .price-save{font-size:14px;font-weight:600;color:var(--green-bg);background:rgba(59,109,17,0.3);padding:3px 10px;border-radius:20px;margin-left:4px;}
+  .price-meta{display:flex;align-items:center;gap:16px;margin-top:10px;}
+  .price-trend-good{font-size:12px;color:#86c75a;display:flex;align-items:center;gap:4px;}
+  .price-updated{font-size:11px;color:rgba(255,255,255,0.35);}
+
+  /* TAILLES */
+  .section-label{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;}
+  .sizes-grid{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:20px;}
+  .size-btn{width:46px;height:40px;border-radius:8px;border:1px solid var(--pearl3);background:var(--white);font-family:var(--font-body);font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;}
+  .size-btn:hover{border-color:var(--orange);color:var(--orange);}
+  .size-btn.active{border-color:var(--orange);background:var(--orange);color:var(--white);}
+  .size-btn.unavailable{background:var(--pearl2);color:var(--gray2);cursor:not-allowed;text-decoration:line-through;}
+
+  /* CTA */
+  .cta-row{display:flex;gap:10px;margin-bottom:20px;}
+  .btn-best-price{flex:1;background:var(--orange);color:var(--white);font-family:var(--font-head);font-size:18px;font-weight:700;letter-spacing:.5px;border:none;padding:14px;border-radius:10px;cursor:pointer;transition:background .2s;}
+  .btn-best-price:hover{background:var(--orange2);}
+  .btn-fav-big{width:50px;height:50px;border-radius:10px;border:1px solid var(--pearl3);background:var(--white);color:var(--gray);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0;}
+  .btn-fav-big:hover{border-color:#ff4d6d;color:#ff4d6d;}
+  .btn-alert-big{flex:1;background:var(--dark);color:var(--white);font-family:var(--font-head);font-size:16px;font-weight:700;letter-spacing:.5px;border:none;padding:14px;border-radius:10px;cursor:pointer;transition:background .2s;display:flex;align-items:center;justify-content:center;gap:8px;}
+  .btn-alert-big:hover{background:var(--dark2);}
+
+  /* SPECS */
+  .specs{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .spec{display:flex;flex-direction:column;background:var(--pearl2);border-radius:10px;padding:10px 14px;}
+  .spec-label{font-size:10px;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;}
+  .spec-value{font-size:13px;font-weight:500;color:var(--dark);}
+
+  /* COMPARATEUR PRIX */
+  .section-title{font-family:var(--font-head);font-size:28px;font-weight:800;color:var(--dark);margin-bottom:20px;}
+  .section-title span{color:var(--orange);}
+
+  .merchants-table{background:var(--white);border:1px solid var(--pearl3);border-radius:var(--radius);overflow:hidden;margin-bottom:40px;}
+  .merchant-row{display:flex;align-items:center;padding:16px 20px;border-bottom:1px solid var(--pearl3);transition:background .15s;gap:16px;}
+  .merchant-row:last-child{border-bottom:none;}
+  .merchant-row:hover{background:var(--pearl);}
+  .merchant-row.best{background:linear-gradient(135deg,rgba(255,107,43,0.04) 0%,rgba(255,107,43,0.02) 100%);border-left:3px solid var(--orange);}
+  .merchant-rank{font-family:var(--font-head);font-size:20px;font-weight:800;color:var(--gray2);width:28px;flex-shrink:0;}
+  .merchant-rank.first{color:var(--orange);}
+  .merchant-info{flex:1;}
+  .merchant-name{font-size:14px;font-weight:600;color:var(--dark);display:flex;align-items:center;gap:8px;}
+  .merchant-badge-best{font-size:10px;font-weight:700;color:var(--white);background:var(--orange);padding:2px 8px;border-radius:20px;}
+  .merchant-badge-free{font-size:10px;font-weight:600;color:var(--green);background:var(--green-bg);padding:2px 8px;border-radius:20px;}
+  .merchant-delivery{font-size:12px;color:var(--gray);margin-top:2px;}
+  .merchant-stock{font-size:12px;font-weight:500;}
+  .in-stock{color:var(--green);}
+  .low-stock{color:#b07d00;}
+  .merchant-price-col{text-align:right;flex-shrink:0;}
+  .merchant-price{font-family:var(--font-head);font-size:26px;font-weight:800;color:var(--dark);}
+  .merchant-price.best-price{color:var(--orange);}
+  .merchant-old{font-size:12px;color:var(--gray);text-decoration:line-through;}
+  .btn-go{background:var(--dark);color:var(--white);font-family:var(--font-head);font-size:14px;font-weight:700;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;transition:background .2s;white-space:nowrap;flex-shrink:0;}
+  .btn-go:hover{background:var(--orange);}
+  .btn-go.best-btn{background:var(--orange);}
+  .btn-go.best-btn:hover{background:var(--orange2);}
+
+  /* HISTORIQUE PRIX */
+  .chart-wrap{background:var(--white);border:1px solid var(--pearl3);border-radius:var(--radius);padding:24px;margin-bottom:40px;}
+  .chart-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+  .chart-periods{display:flex;gap:6px;}
+  .period-btn{font-size:12px;padding:5px 14px;border-radius:20px;border:1px solid var(--pearl3);background:none;color:var(--text2);cursor:pointer;transition:all .2s;}
+  .period-btn.active{background:var(--dark);border-color:var(--dark);color:var(--white);}
+  .chart-area{height:200px;position:relative;}
+  .chart-svg{width:100%;height:100%;}
+  .chart-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px;padding-top:20px;border-top:1px solid var(--pearl3);}
+  .chart-stat{text-align:center;}
+  .chart-stat-val{font-family:var(--font-head);font-size:22px;font-weight:800;color:var(--dark);}
+  .chart-stat-val.orange{color:var(--orange);}
+  .chart-stat-val.green{color:var(--green);}
+  .chart-stat-label{font-size:11px;color:var(--gray);margin-top:2px;}
+
+  /* PRODUITS SIMILAIRES */
+  .similar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:40px;}
+  .similar-card{background:var(--white);border:1px solid var(--pearl3);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:all .25s;}
+  .similar-card:hover{border-color:var(--orange);transform:translateY(-3px);box-shadow:0 8px 24px rgba(255,107,43,0.1);}
+  .similar-img{height:120px;background:var(--pearl);display:flex;align-items:center;justify-content:center;}
+  .similar-info{padding:12px;}
+  .similar-brand{font-size:10px;color:var(--cyan);font-weight:600;letter-spacing:.5px;margin-bottom:2px;}
+  .similar-name{font-size:13px;font-weight:500;color:var(--dark);margin-bottom:8px;}
+  .similar-price{font-family:var(--font-head);font-size:20px;font-weight:800;color:var(--orange);}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+        <path d="M3 13C5 9,9 7,13 9L20 11C22 11.5,22 13,20 13.5L13 16C10 17,6 16,4 14Z" fill="#ff6b2b"/>
+        <circle cx="7.5" cy="17.5" r="2" fill="#ff6b2b"/>
+        <circle cx="15.5" cy="17.5" r="2" fill="#ff6b2b"/>
+        <path d="M13 9L15.5 5" stroke="#ff6b2b" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M15.5 10L19 7" stroke="#ff6b2b" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="logo-text">Sneaker<span>Radar</span></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Accueil</a></li>
+    <li><a href="comparateur.html">Comparer</a></li>
+    <li><a href="#">Mon quiz</a></li>
+    <li><a href="#">Alertes</a></li>
+    <li><a href="#">Blog</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="btn-login">Connexion</button>
+    <button class="btn-signup">S'inscrire</button>
+  </div>
+</nav>
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb">
+  <a href="index.html">Accueil</a> ›
+  <a href="comparateur.html">Comparateur</a> ›
+  <a href="#">Nike</a> ›
+  <span>Air Force 1 '07 Low</span>
+</div>
+
+<div class="page">
+
+  <!-- FICHE PRODUIT -->
+  <div class="product-layout">
+
+    <!-- GALERIE -->
+    <div class="gallery">
+      <div class="main-img" id="mainImg">
+        <span class="main-img-badge">-32%</span>
+        <svg width="260" height="140" viewBox="0 0 260 130" id="mainSvg">
+          <path d="M15 80C25 48,60 34,100 42L205 60C224 62,224 76,205 78L100 94C62 100,28 93,15 80Z" fill="#00a8cc" opacity=".95"/>
+          <circle cx="45" cy="96" r="16" fill="#007fa0"/>
+          <circle cx="155" cy="96" r="16" fill="#007fa0"/>
+          <path d="M100 42L113 12" stroke="white" stroke-width="3" stroke-linecap="round"/>
+          <path d="M120 46L138 20" stroke="white" stroke-width="3" stroke-linecap="round"/>
+          <path d="M140 50L155 28" stroke="white" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="thumbs">
+        <div class="thumb active" onclick="changeColor('#00a8cc','#007fa0')">
+          <svg width="50" height="30" viewBox="0 0 60 35"><path d="M5 22C8 13,18 9,28 11L52 17C58 18,58 22,52 23L28 27C18 29,7 26,5 22Z" fill="#00a8cc"/></svg>
+        </div>
+        <div class="thumb" onclick="changeColor('#ffffff','#e0e0e0','#1c1c1c')">
+          <svg width="50" height="30" viewBox="0 0 60 35"><path d="M5 22C8 13,18 9,28 11L52 17C58 18,58 22,52 23L28 27C18 29,7 26,5 22Z" fill="#f0f0f0" stroke="#ddd"/></svg>
+        </div>
+        <div class="thumb" onclick="changeColor('#1c1c1c','#333')">
+          <svg width="50" height="30" viewBox="0 0 60 35"><path d="M5 22C8 13,18 9,28 11L52 17C58 18,58 22,52 23L28 27C18 29,7 26,5 22Z" fill="#1c1c1c"/></svg>
+        </div>
+        <div class="thumb" onclick="changeColor('#ff6b2b','#e55a1f')">
+          <svg width="50" height="30" viewBox="0 0 60 35"><path d="M5 22C8 13,18 9,28 11L52 17C58 18,58 22,52 23L28 27C18 29,7 26,5 22Z" fill="#ff6b2b"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- DETAILS -->
+    <div class="product-details">
+      <div class="product-brand-line">
+        <span class="brand-badge">NIKE</span>
+        <span class="category-badge">Lifestyle</span>
+        <span class="category-badge">Homme / Femme</span>
+      </div>
+      <div class="product-title">Air Force 1 '07 Low</div>
+      <div class="rating-row">
+        <span class="stars">★★★★½</span>
+        <span class="rating-score">4.6</span>
+        <span class="rating-count">(2 847 avis)</span>
+      </div>
+
+      <!-- Prix hero -->
+      <div class="price-hero">
+        <div class="price-label">Meilleur prix trouvé</div>
+        <div class="price-main">
+          <span class="price-now">74 €</span>
+          <span class="price-was">109 €</span>
+          <span class="price-save">Vous économisez 35 €</span>
+        </div>
+        <div class="price-meta">
+          <span class="price-trend-good">↓ Prix en baisse ce mois (-15%)</span>
+          <span class="price-updated">Mis à jour il y a 12 min</span>
+        </div>
+      </div>
+
+      <!-- Tailles -->
+      <div class="section-label">Choisir une pointure</div>
+      <div class="sizes-grid">
+        <button class="size-btn unavailable">36</button>
+        <button class="size-btn">37</button>
+        <button class="size-btn">38</button>
+        <button class="size-btn active">39</button>
+        <button class="size-btn">40</button>
+        <button class="size-btn">41</button>
+        <button class="size-btn">42</button>
+        <button class="size-btn">43</button>
+        <button class="size-btn unavailable">44</button>
+        <button class="size-btn unavailable">45</button>
+      </div>
+
+      <!-- CTA -->
+      <div class="cta-row">
+        <button class="btn-best-price">VOIR LE MEILLEUR PRIX ⚡</button>
+        <button class="btn-fav-big" id="favBtn" onclick="toggleFav()">♡</button>
+      </div>
+      <div class="cta-row">
+        <button class="btn-alert-big" onclick="(function(){
+  var email=prompt('Votre email pour recevoir l\'alerte prix :');
+  if(!email)return;
+  var prix=prompt('Votre prix cible en € :');
+  envoyerDonnees({type:'alerte',email:email,basket:'Nike Air Force 1 07',prix:prix,source:'Fiche Produit'});
+  alert('Alerte créée ! Vous serez notifié quand le prix atteint '+prix+' € 🔔');
+})()">🔔 CRÉER UNE ALERTE PRIX</button>
+      </div>
+
+      <!-- Specs -->
+      <div class="specs">
+        <div class="spec"><span class="spec-label">Référence</span><span class="spec-value">CW2288-111</span></div>
+        <div class="spec"><span class="spec-label">Coloris</span><span class="spec-value">4 disponibles</span></div>
+        <div class="spec"><span class="spec-label">Dessus</span><span class="spec-value">Cuir / Synthétique</span></div>
+        <div class="spec"><span class="spec-label">Semelle</span><span class="spec-value">Caoutchouc</span></div>
+        <div class="spec"><span class="spec-label">Pointures dispo</span><span class="spec-value">37 — 43</span></div>
+        <div class="spec"><span class="spec-label">Marchands</span><span class="spec-value">5 comparés</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPARATEUR MARCHANDS -->
+  <div class="section-title">Prix chez les <span>marchands</span></div>
+
+  <div class="merchants-table">
+
+    <div class="merchant-row best">
+      <div class="merchant-rank first">1</div>
+      <div class="merchant-info">
+        <div class="merchant-name">
+          Zalando
+          <span class="merchant-badge-best">MEILLEUR PRIX</span>
+          <span class="merchant-badge-free">Livraison gratuite</span>
+        </div>
+        <div class="merchant-delivery">Livraison en 2-3 jours · Retours gratuits 100 jours</div>
+        <div class="merchant-stock in-stock">● En stock (taille 39 disponible)</div>
+      </div>
+      <div class="merchant-price-col">
+        <div class="merchant-price best-price">74 €</div>
+        <div class="merchant-old">109 €</div>
+      </div>
+      <button class="btn-go best-btn">VOIR L'OFFRE →</button>
+    </div>
+
+    <div class="merchant-row">
+      <div class="merchant-rank">2</div>
+      <div class="merchant-info">
+        <div class="merchant-name">Amazon</div>
+        <div class="merchant-delivery">Livraison en 1-2 jours (Prime) · Retours 30 jours</div>
+        <div class="merchant-stock in-stock">● En stock</div>
+      </div>
+      <div class="merchant-price-col">
+        <div class="merchant-price">82 €</div>
+        <div class="merchant-old">109 €</div>
+      </div>
+      <button class="btn-go">VOIR L'OFFRE →</button>
+    </div>
+
+    <div class="merchant-row">
+      <div class="merchant-rank">3</div>
+      <div class="merchant-info">
+        <div class="merchant-name">Foot Locker</div>
+        <div class="merchant-delivery">Livraison en 3-5 jours · Retours 45 jours</div>
+        <div class="merchant-stock low-stock">⚠ Stock limité — 3 paires restantes</div>
+      </div>
+      <div class="merchant-price-col">
+        <div class="merchant-price">89 €</div>
+        <div class="merchant-old">109 €</div>
+      </div>
+      <button class="btn-go">VOIR L'OFFRE →</button>
+    </div>
+
+    <div class="merchant-row">
+      <div class="merchant-rank">4</div>
+      <div class="merchant-info">
+        <div class="merchant-name">Nike.com</div>
+        <div class="merchant-delivery">Livraison en 2-4 jours · Retours gratuits</div>
+        <div class="merchant-stock in-stock">● En stock</div>
+      </div>
+      <div class="merchant-price-col">
+        <div class="merchant-price">95 €</div>
+        <div class="merchant-old">109 €</div>
+      </div>
+      <button class="btn-go">VOIR L'OFFRE →</button>
+    </div>
+
+    <div class="merchant-row">
+      <div class="merchant-rank">5</div>
+      <div class="merchant-info">
+        <div class="merchant-name">Courir</div>
+        <div class="merchant-delivery">Livraison en 3-5 jours</div>
+        <div class="merchant-stock in-stock">● En stock</div>
+      </div>
+      <div class="merchant-price-col">
+        <div class="merchant-price">109 €</div>
+        <div class="merchant-old" style="visibility:hidden;">—</div>
+      </div>
+      <button class="btn-go">VOIR L'OFFRE →</button>
+    </div>
+
+  </div>
+
+  <!-- HISTORIQUE DES PRIX -->
+  <div class="section-title">Historique des <span>prix</span></div>
+  <div class="chart-wrap">
+    <div class="chart-header">
+      <div style="font-size:14px;color:var(--text2);">Évolution sur <strong style="color:var(--dark);">6 mois</strong></div>
+      <div class="chart-periods">
+        <button class="period-btn">1 mois</button>
+        <button class="period-btn">3 mois</button>
+        <button class="period-btn active">6 mois</button>
+        <button class="period-btn">1 an</button>
+      </div>
+    </div>
+
+    <div class="chart-area">
+      <svg class="chart-svg" viewBox="0 0 800 200" preserveAspectRatio="none">
+        <!-- Grille -->
+        <line x1="0" y1="40" x2="800" y2="40" stroke="#e8e4df" stroke-width="1"/>
+        <line x1="0" y1="80" x2="800" y2="80" stroke="#e8e4df" stroke-width="1"/>
+        <line x1="0" y1="120" x2="800" y2="120" stroke="#e8e4df" stroke-width="1"/>
+        <line x1="0" y1="160" x2="800" y2="160" stroke="#e8e4df" stroke-width="1"/>
+
+        <!-- Labels Y -->
+        <text x="5" y="38" font-size="11" fill="#7a7870" font-family="DM Sans">120€</text>
+        <text x="5" y="78" font-size="11" fill="#7a7870" font-family="DM Sans">100€</text>
+        <text x="5" y="118" font-size="11" fill="#7a7870" font-family="DM Sans">85€</text>
+        <text x="5" y="158" font-size="11" fill="#7a7870" font-family="DM Sans">70€</text>
+
+        <!-- Labels X -->
+        <text x="80" y="195" font-size="11" fill="#7a7870" font-family="DM Sans" text-anchor="middle">Nov</text>
+        <text x="210" y="195" font-size="11" fill="#7a7870" font-family="DM Sans" text-anchor="middle">Déc</text>
+        <text x="340" y="195" font-size="11" fill="#7a7870" font-family="DM Sans" text-anchor="middle">Jan</text>
+        <text x="470" y="195" font-size="11" fill="#7a7870" font-family="DM Sans" text-anchor="middle">Fév</text>
+        <text x="600" y="195" font-size="11" fill="#7a7870" font-family="DM Sans" text-anchor="middle">Mar</text>
+        <text x="730" y="195" font-size="11" fill="#7a7870" font-family="DM Sans" text-anchor="middle">Avr</text>
+
+        <!-- Zone remplie -->
+        <defs>
+          <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ff6b2b" stop-opacity="0.15"/>
+            <stop offset="100%" stop-color="#ff6b2b" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path d="M80 45 L210 42 L260 38 L300 90 L340 88 L380 85 L420 110 L470 105 L520 95 L560 160 L600 155 L650 162 L700 158 L730 160 L780 158 L780 180 L80 180 Z" fill="url(#chartGrad)"/>
+
+        <!-- Ligne prix -->
+        <polyline points="80,45 210,42 260,38 300,90 340,88 380,85 420,110 470,105 520,95 560,160 600,155 650,162 700,158 730,160 780,158" fill="none" stroke="#ff6b2b" stroke-width="2.5" stroke-linejoin="round"/>
+
+        <!-- Point actuel -->
+        <circle cx="780" cy="158" r="6" fill="#ff6b2b"/>
+        <circle cx="780" cy="158" r="10" fill="none" stroke="#ff6b2b" stroke-width="1.5" opacity=".4"/>
+
+        <!-- Point min -->
+        <circle cx="730" cy="160" r="5" fill="#3B6D11"/>
+        <text x="720" y="148" font-size="10" fill="#3B6D11" font-family="DM Sans" text-anchor="middle">MIN</text>
+
+        <!-- Point max -->
+        <circle cx="260" cy="38" r="5" fill="#A32D2D"/>
+        <text x="260" y="26" font-size="10" fill="#A32D2D" font-family="DM Sans" text-anchor="middle">MAX</text>
+      </svg>
+    </div>
+
+    <div class="chart-stats">
+      <div class="chart-stat">
+        <div class="chart-stat-val orange">74 €</div>
+        <div class="chart-stat-label">Prix actuel</div>
+      </div>
+      <div class="chart-stat">
+        <div class="chart-stat-val green">72 €</div>
+        <div class="chart-stat-label">Prix minimum (6 mois)</div>
+      </div>
+      <div class="chart-stat">
+        <div class="chart-stat-val">119 €</div>
+        <div class="chart-stat-label">Prix maximum (6 mois)</div>
+      </div>
+      <div class="chart-stat">
+        <div class="chart-stat-val">91 €</div>
+        <div class="chart-stat-label">Prix moyen (6 mois)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRODUITS SIMILAIRES -->
+  <div class="section-title">Vous aimerez <span>aussi</span></div>
+  <div class="similar-grid">
+
+    <div class="similar-card">
+      <div class="similar-img">
+        <svg width="110" height="60" viewBox="0 0 120 60">
+          <path d="M10 38C15 23,30 17,50 21L100 29C110 30,110 37,100 38L50 45C32 48,16 44,10 38Z" fill="#1c1c1c" opacity=".9"/>
+          <circle cx="25" cy="47" r="7" fill="#333"/>
+          <circle cx="75" cy="47" r="7" fill="#333"/>
+        </svg>
+      </div>
+      <div class="similar-info">
+        <div class="similar-brand">NIKE</div>
+        <div class="similar-name">Air Max 270</div>
+        <div class="similar-price">89 €</div>
+      </div>
+    </div>
+
+    <div class="similar-card">
+      <div class="similar-img">
+        <svg width="110" height="60" viewBox="0 0 120 60">
+          <path d="M10 38C15 23,30 17,50 21L100 29C110 30,110 37,100 38L50 45C32 48,16 44,10 38Z" fill="#e8e4de"/>
+          <rect x="30" y="27" width="48" height="4" fill="#aaa" rx="2"/>
+          <circle cx="25" cy="47" r="7" fill="#ccc"/>
+          <circle cx="75" cy="47" r="7" fill="#ccc"/>
+        </svg>
+      </div>
+      <div class="similar-info">
+        <div class="similar-brand">ADIDAS</div>
+        <div class="similar-name">Forum Low</div>
+        <div class="similar-price">72 €</div>
+      </div>
+    </div>
+
+    <div class="similar-card">
+      <div class="similar-img">
+        <svg width="110" height="60" viewBox="0 0 120 60">
+          <path d="M10 38C15 23,30 17,50 21L100 29C110 30,110 37,100 38L50 45C32 48,16 44,10 38Z" fill="#0056a2" opacity=".9"/>
+          <circle cx="25" cy="47" r="7" fill="#003d7a"/>
+          <circle cx="75" cy="47" r="7" fill="#003d7a"/>
+        </svg>
+      </div>
+      <div class="similar-info">
+        <div class="similar-brand">REEBOK</div>
+        <div class="similar-name">Classic Leather</div>
+        <div class="similar-price">61 €</div>
+      </div>
+    </div>
+
+    <div class="similar-card">
+      <div class="similar-img">
+        <svg width="110" height="60" viewBox="0 0 120 60">
+          <path d="M10 38C15 23,30 17,50 21L100 29C110 30,110 37,100 38L50 45C32 48,16 44,10 38Z" fill="#f5c400" opacity=".9"/>
+          <circle cx="25" cy="47" r="7" fill="#d4a800"/>
+          <circle cx="75" cy="47" r="7" fill="#d4a800"/>
+        </svg>
+      </div>
+      <div class="similar-info">
+        <div class="similar-brand">NEW BALANCE</div>
+        <div class="similar-name">574 Core</div>
+        <div class="similar-price">78 €</div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+  // Tailles
+  document.querySelectorAll('.size-btn:not(.unavailable)').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  // Favoris
+  function toggleFav() {
+    const btn = document.getElementById('favBtn');
+    const isActive = btn.textContent === '♥';
+    btn.textContent = isActive ? '♡' : '♥';
+    btn.style.color = isActive ? '' : '#ff4d6d';
+    btn.style.borderColor = isActive ? '' : '#ff4d6d';
+  }
+
+  // Changement couleur
+  function changeColor(main, shadow, stroke) {
+    document.querySelectorAll('.thumb').forEach(t => t.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+    const svg = document.getElementById('mainSvg');
+    svg.querySelectorAll('path')[0].setAttribute('fill', main);
+    svg.querySelectorAll('circle').forEach(c => c.setAttribute('fill', shadow || main));
+    if (stroke) svg.querySelectorAll('path')[0].setAttribute('stroke', stroke);
+  }
+
+  // Périodes graphique
+  document.querySelectorAll('.period-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+</script>
+
+<script>
+var SCRIPT_URL = "VOTRE_URL_SCRIPT"; // Remplacez par votre URL Google Apps Script
+
+function envoyerDonnees(data) {
+  fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(data) })
+  .then(r => r.json()).then(res => console.log("Envoi OK", res)).catch(err => console.log("Erreur", err));
+}
+</script>
+</body>
+</html>
